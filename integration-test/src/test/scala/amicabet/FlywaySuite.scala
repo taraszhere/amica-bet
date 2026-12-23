@@ -34,16 +34,16 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
 
   test("bet: insert one row and read it back") { client =>
     val select = sql"""
-      SELECT title, description, wager, status
+      SELECT title, description, wager, status, resolved_at
       FROM bet
       WHERE id = $uuid
-    """.query(text *: text.opt *: int4 *: text)
+    """.query(text *: text.opt *: int4 *: text *: timestamptz.opt)
 
     client.session.use { s =>
       for
         id  <- insertBet(s)
         row <- s.unique(select)(id)
-      yield expect(row == ("Rain tomorrow", Some("Chicago, any time of day"), 10, "pending"))
+      yield expect(row == ("Rain tomorrow", Some("Chicago, any time of day"), 10, "pending", None))
     }
   }
 
