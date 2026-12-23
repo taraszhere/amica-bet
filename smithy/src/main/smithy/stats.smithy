@@ -8,6 +8,7 @@ use alloy#simpleRestJson
 @simpleRestJson
 service StatsService {
     operations: [GetMyBalance, GetMyStats, GetBettorStats]
+    errors: [UnknownError]
 }
 
 /// The caller's balance, shown in the top right corner of every page.

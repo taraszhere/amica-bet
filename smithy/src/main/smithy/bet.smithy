@@ -7,6 +7,7 @@ use alloy#simpleRestJson
 @simpleRestJson
 service BetService {
     operations: [CreateBet, AnswerBet, Vote, GetBet, ListMyBets]
+    errors: [UnknownError]
 }
 
 /// The caller challenges a friend. The bet starts as pending.

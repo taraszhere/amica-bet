@@ -8,6 +8,7 @@ use alloy#simpleRestJson
 @simpleRestJson
 service AuthService {
     operations: [Register, Login, Logout, GetJwks]
+    errors: [UnknownError]
 }
 
 /// Creates a bettor with a balance of 100 tokens.

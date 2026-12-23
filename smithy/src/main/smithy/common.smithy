@@ -51,6 +51,14 @@ list BettorList {
     member: Bettor
 }
 
+/// Any failure the server did not expect. Every service can return it.
+@error("server")
+@httpError(500)
+structure UnknownError {
+    @required
+    message: String
+}
+
 @error("client")
 @httpError(401)
 structure Unauthorized {

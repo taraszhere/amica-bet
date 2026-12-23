@@ -116,7 +116,8 @@ KrakenD sets (see section 7), never from the request body.
 Every operation outside AuthService uses the `CallerInput` mixin, which
 reads the caller from the `X-Bettor-Id` header.
 
-Errors: Unauthorized, NotFound, NotFriends, InsufficientBalance,
+Errors: UnknownError (500, on every service), Unauthorized, NotFound,
+NotFriends, InsufficientBalance,
 BetNotPending, BetNotActive, AlreadyVoted, EmailTaken.
 
 Smithy4s also writes one OpenAPI file per service into

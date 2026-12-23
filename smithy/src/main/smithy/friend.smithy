@@ -7,6 +7,7 @@ use alloy#simpleRestJson
 @simpleRestJson
 service FriendService {
     operations: [SearchBettor, SendFriendRequest, ListFriendRequests, AnswerFriendRequest, ListFriends]
+    errors: [UnknownError]
 }
 
 /// Finds a bettor by exact email. Returns id and display name only.
