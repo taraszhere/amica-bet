@@ -279,10 +279,12 @@ KrakenD Community Edition is the gateway. It is open source and free
 
 **Every other route**
 
-- KrakenD reads the JWT from the cookie and checks the signature
-  against the API's public key at `/.well-known/jwks.json`.
-- KrakenD removes any `X-Bettor-Id` header that the browser sends,
-  then sets `X-Bettor-Id` from `sub`.
+- KrakenD reads the JWT from the `amicabet_token` cookie and checks
+  the signature against the API's public key at `/.well-known/jwks.json`.
+- KrakenD forwards only the headers it lists for each route, so it drops
+  any other header the browser sends. On private routes it sets
+  `X-Bettor-Id` from `sub`, which replaces any value from the browser.
+- The config is in `gateway/krakend.json`. Its README lists the routes.
 - The Scala API reads only `X-Bettor-Id` to know who calls.
   Only KrakenD can reach the API.
 
@@ -318,6 +320,7 @@ KrakenD Community Edition is the gateway. It is open source and free
 | Unit        | modules/*/src/test     | domain rules, services with fake repositories | Unit tests        |
 | Integration | integration-test/      | full API with a real PostgreSQL               | Integration tests |
 | Format      | whole repo             | scalafmt and scalafix rules                   | Formatting        |
+| Gateway     | gateway/               | KrakenD config syntax and routes (`krakend check`) | Gateway      |
 
 **Unit tests**
 

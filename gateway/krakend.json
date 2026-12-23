@@ -1,0 +1,355 @@
+{
+  "$schema": "https://www.krakend.io/schema/v2.13/krakend.json",
+  "version": 3,
+  "name": "AmicaBet gateway",
+  "port": 8080,
+  "timeout": "3s",
+  "host": ["http://api:8080"],
+  "extra_config": {
+    "security/cors": {
+      "allow_origins": ["https://amicabet.example", "http://localhost:5173"],
+      "allow_methods": ["GET", "POST", "PUT"],
+      "allow_headers": ["Content-Type"],
+      "allow_credentials": true,
+      "max_age": "12h"
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "/auth/register",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type"],
+      "backend": [
+        {
+          "url_pattern": "/auth/register",
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/auth/login",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type"],
+      "backend": [
+        {
+          "url_pattern": "/auth/login",
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/auth/logout",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type"],
+      "backend": [
+        {
+          "url_pattern": "/auth/logout",
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/.well-known/jwks.json",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type"],
+      "backend": [
+        {
+          "url_pattern": "/.well-known/jwks.json",
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/bettors",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "input_query_strings": ["email"],
+      "backend": [
+        {
+          "url_pattern": "/bettors",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/friend-requests",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/friend-requests",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/friend-requests",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/friend-requests",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/friend-requests/{senderId}",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/friend-requests/{senderId}",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/friends",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/friends",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bets",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bets",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bets",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "input_query_strings": ["status"],
+      "backend": [
+        {
+          "url_pattern": "/bets",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bets/{betId}",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bets/{betId}",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bets/{betId}/answer",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bets/{betId}/answer",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bets/{betId}/votes",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bets/{betId}/votes",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/me/balance",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/me/balance",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/me/stats",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/me/stats",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
+      "endpoint": "/bettors/{bettorId}/stats",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bettors/{bettorId}/stats",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    }
+  ]
+}
