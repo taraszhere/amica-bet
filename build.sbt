@@ -12,12 +12,13 @@ lazy val root = (project in file("."))
 
 lazy val service = (project in file("modules/service"))
   .settings(
+    name := "amicabet-service",
     libraryDependencies ++= Seq(
       Dependency.skunk,
       Dependency.flywayCore,
       Dependency.flywayPostgresql,
       Dependency.postgresql,
-    )
+    ),
   )
 
 lazy val integrationTest = Project("integration-test", file("integration-test"))
