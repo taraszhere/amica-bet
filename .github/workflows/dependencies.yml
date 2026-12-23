@@ -1,0 +1,20 @@
+name: Dependencies
+
+on:
+  pull_request:
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - name: Check undeclared dependencies
+        run: sbt undeclaredCompileDependenciesTest
+      - name: Check unused dependencies
+        run: sbt unusedCompileDependenciesTest

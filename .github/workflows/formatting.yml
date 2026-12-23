@@ -15,8 +15,6 @@ jobs:
           cache: sbt
       - uses: sbt/setup-sbt@v1
       - name: Check scalafmt
-        run: |
-          sbt scalafmtCheckAll
-          sbt scalafmtSbtCheck
+        run: sbt scalafmtCheckAll scalafmtSbtCheck
       - name: Check scalafix
         run: sbt "scalafixAll --check"
