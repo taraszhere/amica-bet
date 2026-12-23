@@ -27,7 +27,34 @@ lazy val domain = (project in file("modules/domain"))
 lazy val service = (project in file("modules/service"))
   .dependsOn(smithy, domain)
   .settings(
-    name := "amicabet-service"
+    name := "amicabet-service",
+    libraryDependencies ++= Seq(
+      // The same version as the codegen plugin in project/plugins.sbt
+      "com.disneystreaming.smithy4s" %% "smithy4s-core"   % smithy4sVersion.value,
+      "com.disneystreaming.smithy4s" %% "smithy4s-http4s" % smithy4sVersion.value,
+      Dependency.catsCore,
+      Dependency.catsEffect,
+      Dependency.catsEffectKernel,
+      Dependency.catsEffectStd,
+      Dependency.fs2Io,
+      Dependency.ip4sCore,
+      Dependency.http4sCore,
+      Dependency.http4sServer,
+      Dependency.http4sEmberServer,
+      Dependency.skunk,
+      Dependency.twiddlesCore,
+      Dependency.otel4sCoreTrace,
+      Dependency.otel4sCoreMetrics,
+      Dependency.flywayCore,
+      Dependency.nimbusJoseJwt,
+      Dependency.bcrypt,
+      Dependency.log4catsCore,
+      Dependency.log4catsSlf4j,
+      // Loaded at runtime only: Flyway's PostgreSQL support, the JDBC driver and the log output
+      Dependency.flywayPostgresql % Runtime,
+      Dependency.postgresql       % Runtime,
+      Dependency.logbackClassic   % Runtime,
+    ),
   )
 
 lazy val integrationTest = Project("integration-test", file("integration-test"))
@@ -36,8 +63,8 @@ lazy val integrationTest = Project("integration-test", file("integration-test"))
     libraryDependencies ++= Seq(
       Dependency.skunk                    % Test,
       Dependency.flywayCore               % Test,
-      Dependency.flywayPostgresql         % Test,
-      Dependency.postgresql               % Test,
+      Dependency.http4sClient             % Test,
+      Dependency.nimbusJoseJwt            % Test,
       Dependency.weaverCats               % Test,
       Dependency.testcontainersPostgresql % Test,
     )

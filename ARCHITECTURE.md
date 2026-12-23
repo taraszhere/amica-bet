@@ -361,3 +361,19 @@ Browser ──> Cloudflare Pages (frontend)
   login cookie works.
 - **Secrets:** the JWT private key and the database password come
   from environment variables, never from the repo.
+
+The API reads these environment variables at startup and stops if one
+is missing:
+
+| Variable          | Holds                                                  |
+|-------------------|--------------------------------------------------------|
+| `DB_HOST`         | PostgreSQL host, for example `postgres`                |
+| `DB_PORT`         | PostgreSQL port, usually `5432`                        |
+| `DB_USER`         | PostgreSQL user                                        |
+| `DB_PASSWORD`     | PostgreSQL password                                    |
+| `DB_NAME`         | PostgreSQL database                                    |
+| `JWT_PRIVATE_KEY` | RSA private key in PKCS#8 PEM format                   |
+
+Make a key with
+`openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048`.
+On startup the API runs the Flyway migrations, then listens on port 8080.
