@@ -1,6 +1,6 @@
 $version: "2"
 
-namespace amicabet.api
+namespace amicabet.api.common
 
 use alloy#uuidFormat
 

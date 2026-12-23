@@ -1,6 +1,6 @@
 $version: "2"
 
-namespace amicabet.api
+namespace amicabet.api.common
 
 /// Any failure the server did not expect. Every service can return it.
 @error("server")
