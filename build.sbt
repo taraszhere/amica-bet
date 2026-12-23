@@ -12,19 +12,17 @@ lazy val root = (project in file("."))
 
 lazy val service = (project in file("modules/service"))
   .settings(
-    name := "amicabet-service",
-    libraryDependencies ++= Seq(
-      Dependency.skunk,
-      Dependency.flywayCore,
-      Dependency.flywayPostgresql,
-      Dependency.postgresql,
-    ),
+    name := "amicabet-service"
   )
 
 lazy val integrationTest = Project("integration-test", file("integration-test"))
   .dependsOn(service)
   .settings(
     libraryDependencies ++= Seq(
+      Dependency.skunk                    % Test,
+      Dependency.flywayCore               % Test,
+      Dependency.flywayPostgresql         % Test,
+      Dependency.postgresql               % Test,
       Dependency.weaverCats               % Test,
       Dependency.testcontainersPostgresql % Test,
     )
