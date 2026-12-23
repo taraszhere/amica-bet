@@ -42,7 +42,7 @@ Every diamond in the diagram is also a table. That gives six tables:
 | Table          | Kind   | Holds                                                    |
 |----------------|--------|----------------------------------------------------------|
 | bettor         | entity | id, email, display name, password hash, token balance    |
-| bet            | entity | id, title, description, wager, status, created at        |
+| bet            | entity | id, title, description, wager, status, created at, resolved at |
 | friend_request | link   | sender, receiver, status: pending, accepted or rejected  |
 | creator        | link   | the bettor who created a bet (one per bet)               |
 | opponent       | link   | the bettor who was challenged (one per bet)              |
@@ -57,6 +57,11 @@ Every diamond in the diagram is also a table. That gives six tables:
 - played: finished bets of the bettor
 - won: bets where the bettor got the pool
 - clean rate: finished bets that were not void, divided by finished bets
+
+Friends see only these. A bettor sees more about themselves (`GET /me/stats`):
+net profit, volume, record, head-to-head, Wilson lower bound of the win rate,
+the chance of being better than a coin flip, effective number of friends,
+streaks and max drawdown. Streaks and drawdown order results by `resolved_at`.
 
 The token balance is one number on the bettor. The app changes it
 in the same database transaction as the bet status, so it can never
@@ -103,13 +108,19 @@ KrakenD sets (see section 7), never from the request body.
 
 | Service        | Operations                                                    |
 |----------------|---------------------------------------------------------------|
-| AuthService    | Register, Login, Logout                                       |
+| AuthService    | Register, Login, Logout, GetJwks                              |
 | FriendService  | SearchBettor, SendFriendRequest, AnswerFriendRequest, ListFriends, ListFriendRequests |
 | BetService     | CreateBet, AnswerBet, Vote, GetBet, ListMyBets                |
-| StatsService   | GetBettorStats (friends only)                                 |
+| StatsService   | GetMyBalance, GetMyStats, GetBettorStats (friends only)       |
+
+Every operation outside AuthService uses the `CallerInput` mixin, which
+reads the caller from the `X-Bettor-Id` header.
 
 Errors: Unauthorized, NotFound, NotFriends, InsufficientBalance,
-BetNotActive, AlreadyVoted.
+BetNotPending, BetNotActive, AlreadyVoted, EmailTaken.
+
+Smithy4s also writes one OpenAPI file per service into
+`smithy/target/scala-3.7.0/resource_managed/main`.
 
 Example:
 
@@ -188,7 +199,9 @@ CREATE TABLE bet (
   wager       INTEGER NOT NULL CHECK (wager > 0),
   status      TEXT NOT NULL CHECK (status IN
                 ('pending', 'rejected', 'active', 'settled', 'void')),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_at TIMESTAMPTZ,
+  CHECK ((status IN ('settled', 'void')) = (resolved_at IS NOT NULL))
 );
 
 CREATE TABLE friend_request (
@@ -220,6 +233,8 @@ CREATE TABLE vote (
 
 - UUID ids are not guessable.
 - `CHECK (balance >= 0)` lets the database itself block a negative balance.
+- `resolved_at` is set in the same transaction that makes a bet settled
+  or void, and the CHECK keeps it set for those two states only.
 - `UNIQUE (bet_id)` on `creator` and `opponent` keeps exactly one
   creator and one opponent for each bet.
 
