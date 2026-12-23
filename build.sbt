@@ -13,10 +13,10 @@ lazy val root = (project in file("."))
 lazy val server = (project in file("modules/server"))
   .settings(
     libraryDependencies ++= Seq(
-      "org.tpolecat"  %% "skunk-core"                 % "1.0.0",
-      "org.flywaydb"   % "flyway-core"                % "13.15.0",
-      "org.flywaydb"   % "flyway-database-postgresql" % "13.15.0",
-      "org.postgresql" % "postgresql"                 % "42.7.15",
+      Dependency.skunk,
+      Dependency.flywayCore,
+      Dependency.flywayPostgresql,
+      Dependency.postgresql,
     )
   )
 
@@ -24,7 +24,7 @@ lazy val integrationTest = Project("integration-test", file("integration-test"))
   .dependsOn(server)
   .settings(
     libraryDependencies ++= Seq(
-      "org.typelevel"     %% "weaver-cats"               % "0.13.2" % Test,
-      "org.testcontainers" % "testcontainers-postgresql" % "2.0.5"  % Test,
+      Dependency.weaverCats               % Test,
+      Dependency.testcontainersPostgresql % Test,
     )
   )
