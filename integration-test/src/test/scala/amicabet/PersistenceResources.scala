@@ -15,7 +15,7 @@ final case class SkunkClient(session: Resource[IO, Session[IO]])
 
 /**
  * Starts one PostgreSQL container for the whole test run, applies the Flyway migrations from
- * modules/server, and shares a Skunk client with every suite through weaver's global resources.
+ * modules/service, and shares a Skunk client with every suite through weaver's global resources.
  */
 object PersistenceResources extends GlobalResource:
 
@@ -39,7 +39,7 @@ object PersistenceResources extends GlobalResource:
       }
     }(container => IO.blocking(container.stop()))
 
-  /** Runs the same migration files the server uses (classpath:db/migration). */
+  /** Runs the same migration files the service uses (classpath:db/migration). */
   private def migrate(container: PostgreSQLContainer): IO[Unit] =
     IO.blocking {
       Flyway
