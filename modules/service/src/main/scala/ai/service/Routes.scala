@@ -1,7 +1,7 @@
-package ai.amicabet.service
+package ai.service
 
-import ai.amicabet.common.UnknownError
-import ai.amicabet.service.AuthService
+import amicabet.common.UnknownError
+import amicabet.service.AuthService
 import cats.effect.IO
 import cats.effect.Resource
 import org.http4s.HttpRoutes

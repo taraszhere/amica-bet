@@ -3,8 +3,12 @@ package ai.amicabet.suite
 import java.util.UUID
 
 import ai.amicabet.SkunkClient
-import ai.amicabet.common.*
-import ai.amicabet.service.*
+import ai.service.AuthServiceImpl
+import ai.service.BettorRepository
+import ai.service.Routes
+import ai.service.Tokens
+import amicabet.common.*
+import amicabet.service.*
 import cats.effect.IO
 import cats.effect.Resource
 import com.nimbusds.jose.crypto.RSASSAVerifier
@@ -117,5 +121,5 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   private def tokenFrom(setCookie: String): String =
     setCookie.stripPrefix("amicabet_token=").takeWhile(_ != ';')
 
-  private def publicKey(jwk: ai.amicabet.service.Jwk): RSAKey =
+  private def publicKey(jwk: amicabet.service.Jwk): RSAKey =
     RSAKey.Builder(Base64URL(jwk.n), Base64URL(jwk.e)).build()

@@ -1,14 +1,14 @@
 $version: "2"
 
-namespace ai.amicabet.service
+namespace amicabet.service
 
 use alloy#simpleRestJson
-use ai.amicabet.common#Bettor
-use ai.amicabet.common#BettorId
-use ai.amicabet.common#CallerInput
-use ai.amicabet.common#NotFound
-use ai.amicabet.common#NotFriends
-use ai.amicabet.common#UnknownError
+use amicabet.common#Bettor
+use amicabet.common#BettorId
+use amicabet.common#CallerInput
+use amicabet.common#NotFound
+use amicabet.common#NotFriends
+use amicabet.common#UnknownError
 
 /// Rates are numbers from 0 to 1. A rate is missing when it has no bets to count.
 @simpleRestJson

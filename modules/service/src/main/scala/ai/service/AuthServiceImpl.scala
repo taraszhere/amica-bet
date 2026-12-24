@@ -1,8 +1,9 @@
-package ai.amicabet.service
+package ai.service
 
 import java.util.UUID
 
-import ai.amicabet.common.*
+import amicabet.common.*
+import amicabet.service.*
 import cats.effect.IO
 
 final class AuthServiceImpl(bettors: BettorRepository[IO], tokens: Tokens) extends AuthService[IO]:

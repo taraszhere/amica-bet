@@ -1,4 +1,4 @@
-package ai.amicabet.service
+package ai.service
 
 import at.favre.lib.crypto.bcrypt.BCrypt
 import at.favre.lib.crypto.bcrypt.LongPasswordStrategies
