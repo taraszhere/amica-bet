@@ -150,9 +150,9 @@ integer Wager
 amica-bet/
 ├── smithy/             Smithy files and Smithy4s code generation
 ├── modules/
-│   ├── domain/         pure rules: bet states, settle, stats
-│   └── server/         http4s routes, database access, config, main
-├── integration-test/   tests against the server and a real database
+│   ├── domain/            pure rules: bet states, settle, stats
+│   ├── service/           http4s routes, database access, config, main
+│   └── integration-test/  tests against the server and a real database
 ├── frontend/           TypeScript app (not an sbt module)
 └── gateway/            KrakenD config
 ```
@@ -161,8 +161,8 @@ amica-bet/
 |------------------|-----------------|-----------------------------------------------|
 | smithy           | -               | .smithy files and the generated Scala code    |
 | domain           | -               | plain Scala: no http, no database, no effects |
-| server           | smithy, domain  | service implementations, repositories, Main   |
-| integration-test | server          | end-to-end tests with a real database         |
+| service          | smithy, domain  | service implementations, repositories, Main   |
+| integration-test | service         | end-to-end tests with a real database         |
 
 The server talks to the database through small capability traits,
 one for each area, for example `BettorRepository[F]` and
@@ -180,7 +180,7 @@ effects, so unit tests for them are fast and simple.
 - **Access:** Skunk, with plain SQL in the `sql"..."` interpolator.
   Queries use the `FROM a, b WHERE ...` style.
 - **Migrations:** Flyway, with files in
-  `modules/server/src/main/resources/db/migration`. Flyway uses the
+  `modules/service/src/main/resources/db/migration`. Flyway uses the
   PostgreSQL JDBC driver only to run migrations. Skunk does all
   other database work.
 
@@ -315,12 +315,12 @@ KrakenD Community Edition is the gateway. It is open source and free
 
 ## 9. Testing
 
-| Kind        | Where                  | What it tests                                 | CI workflow       |
-|-------------|------------------------|-----------------------------------------------|-------------------|
-| Unit        | modules/*/src/test     | domain rules, services with fake repositories | Unit tests        |
-| Integration | integration-test/      | full API with a real PostgreSQL               | Integration tests |
-| Format      | whole repo             | scalafmt and scalafix rules                   | Formatting        |
-| Gateway     | gateway/               | KrakenD config syntax and routes (`krakend check`) | Gateway      |
+| Kind        | Where                             | What it tests                                      | CI workflow       |
+|-------------|-----------------------------------|----------------------------------------------------|-------------------|
+| Unit        | modules/{domain,service}/src/test | domain rules, services with fake repositories      | Unit tests        |
+| Integration | modules/integration-test/         | full API with a real PostgreSQL                    | Integration tests |
+| Format      | whole repo                        | scalafmt and scalafix rules                        | Formatting        |
+| Gateway     | gateway/                          | KrakenD config syntax and routes (`krakend check`) | Gateway           |
 
 **Unit tests**
 

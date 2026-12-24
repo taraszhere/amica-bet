@@ -1,4 +1,4 @@
-import sbt.{ThisBuild, *}
+import sbt.*
 import sbt.Keys.*
 import scalafix.sbt.ScalafixPlugin
 import scalafix.sbt.ScalafixPlugin.autoImport.scalafixSemanticdb

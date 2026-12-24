@@ -121,5 +121,5 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   private def tokenFrom(setCookie: String): String =
     setCookie.stripPrefix("amicabet_token=").takeWhile(_ != ';')
 
-  private def publicKey(jwk: amicabet.service.Jwk): RSAKey =
+  private def publicKey(jwk: Jwk): RSAKey =
     RSAKey.Builder(Base64URL(jwk.n), Base64URL(jwk.e)).build()
