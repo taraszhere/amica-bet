@@ -1,21 +1,21 @@
 $version: "2"
 
-namespace amicabet.api
+namespace ai.amicabet.service
 
 use alloy#simpleRestJson
-use amicabet.api.common#AlreadyVoted
-use amicabet.api.common#Answer
-use amicabet.api.common#BetId
-use amicabet.api.common#BetNotActive
-use amicabet.api.common#BetNotPending
-use amicabet.api.common#Bettor
-use amicabet.api.common#BettorId
-use amicabet.api.common#CallerInput
-use amicabet.api.common#DateTime
-use amicabet.api.common#InsufficientBalance
-use amicabet.api.common#NotFound
-use amicabet.api.common#NotFriends
-use amicabet.api.common#UnknownError
+use ai.amicabet.common#AlreadyVoted
+use ai.amicabet.common#Answer
+use ai.amicabet.common#BetId
+use ai.amicabet.common#BetNotActive
+use ai.amicabet.common#BetNotPending
+use ai.amicabet.common#Bettor
+use ai.amicabet.common#BettorId
+use ai.amicabet.common#CallerInput
+use ai.amicabet.common#DateTime
+use ai.amicabet.common#InsufficientBalance
+use ai.amicabet.common#NotFound
+use ai.amicabet.common#NotFriends
+use ai.amicabet.common#UnknownError
 
 @simpleRestJson
 service BetService {

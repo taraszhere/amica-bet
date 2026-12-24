@@ -1,7 +1,8 @@
-package amicabet
+package ai.amicabet.suite
 
 import java.util.UUID
 
+import ai.amicabet.SkunkClient
 import cats.effect.IO
 import cats.effect.Resource
 import skunk.*

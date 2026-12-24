@@ -1,7 +1,3 @@
-ThisBuild / scalaVersion      := "3.7.0"
-ThisBuild / semanticdbEnabled := true
-ThisBuild / semanticdbVersion := scalafixSemanticdb.revision
-
 lazy val root = (project in file("."))
   .aggregate(smithy, domain, service, integrationTest)
   .settings(
@@ -19,12 +15,12 @@ lazy val smithy = (project in file("smithy"))
     libraryDependencies += "com.disneystreaming.smithy4s" %% "smithy4s-core" % smithy4sVersion.value,
   )
 
-lazy val domain = (project in file("modules/domain"))
+lazy val domain = module("domain")
   .settings(
     name := "amicabet-domain"
   )
 
-lazy val service = (project in file("modules/service"))
+lazy val service = module("service")
   .dependsOn(smithy, domain)
   .settings(
     name := "amicabet-service",
@@ -57,15 +53,15 @@ lazy val service = (project in file("modules/service"))
     ),
   )
 
-lazy val integrationTest = Project("integration-test", file("integration-test"))
+lazy val integrationTest = module("integration-test")
   .dependsOn(service)
   .settings(
     libraryDependencies ++= Seq(
-      Dependency.skunk                    % Test,
-      Dependency.flywayCore               % Test,
-      Dependency.http4sClient             % Test,
-      Dependency.nimbusJoseJwt            % Test,
-      Dependency.weaverCats               % Test,
-      Dependency.testcontainersPostgresql % Test,
-    )
+      Dependency.skunk,
+      Dependency.flywayCore,
+      Dependency.http4sClient,
+      Dependency.nimbusJoseJwt,
+      Dependency.weaverCats,
+      Dependency.testcontainersPostgresql,
+    ).map(_ % Test)
   )

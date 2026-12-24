@@ -2,25 +2,6 @@ import sbt._
 
 object Dependency {
 
-  object Version {
-    val cats           = "2.13.0"
-    val catsEffect     = "3.7.1"
-    val fs2            = "3.15.0"
-    val ip4s           = "3.8.0"
-    val http4s         = "0.23.39"
-    val skunk          = "1.0.0"
-    val twiddles       = "1.0.0"
-    val otel4s         = "0.16.0"
-    val flyway         = "13.15.0"
-    val postgresql     = "42.7.15"
-    val nimbusJoseJwt  = "10.11.1"
-    val bcrypt         = "0.10.2"
-    val log4cats       = "2.8.0"
-    val logback        = "1.6.10"
-    val weaver         = "0.13.2"
-    val testcontainers = "2.0.5"
-  }
-
   val catsCore          = "org.typelevel" %% "cats-core"                  % Version.cats
   val catsEffect        = "org.typelevel" %% "cats-effect"                % Version.catsEffect
   val catsEffectKernel  = "org.typelevel" %% "cats-effect-kernel"         % Version.catsEffect
@@ -47,5 +28,24 @@ object Dependency {
 
   val testcontainersPostgresql =
     "org.testcontainers" % "testcontainers-postgresql" % Version.testcontainers
+
+  object Version {
+    val cats           = "2.13.0"
+    val catsEffect     = "3.7.1"
+    val fs2            = "3.15.0"
+    val ip4s           = "3.8.0"
+    val http4s         = "0.23.39"
+    val skunk          = "1.0.0"
+    val twiddles       = "1.0.0"
+    val otel4s         = "0.16.0"
+    val flyway         = "13.15.0"
+    val postgresql     = "42.7.15"
+    val nimbusJoseJwt  = "10.11.1"
+    val bcrypt         = "0.10.2"
+    val log4cats       = "2.8.0"
+    val logback        = "1.6.10"
+    val weaver         = "0.13.2"
+    val testcontainers = "2.0.5"
+  }
 
 }

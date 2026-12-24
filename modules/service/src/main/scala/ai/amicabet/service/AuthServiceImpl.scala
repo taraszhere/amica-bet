@@ -1,19 +1,8 @@
-package amicabet.service
+package ai.amicabet.service
 
 import java.util.UUID
 
-import amicabet.api.AuthService
-import amicabet.api.GetJwksOutput
-import amicabet.api.LoginOutput
-import amicabet.api.LogoutOutput
-import amicabet.api.RegisterOutput
-import amicabet.api.common.Bettor
-import amicabet.api.common.BettorId
-import amicabet.api.common.DisplayName
-import amicabet.api.common.Email
-import amicabet.api.common.EmailTaken
-import amicabet.api.common.Password
-import amicabet.api.common.Unauthorized
+import ai.amicabet.common.*
 import cats.effect.IO
 
 final class AuthServiceImpl(bettors: BettorRepository[IO], tokens: Tokens) extends AuthService[IO]:

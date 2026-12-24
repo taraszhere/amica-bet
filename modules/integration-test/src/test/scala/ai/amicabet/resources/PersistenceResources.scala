@@ -1,5 +1,6 @@
-package amicabet
+package ai.amicabet.resources
 
+import ai.amicabet.SkunkClient
 import cats.effect.IO
 import cats.effect.Resource
 import org.flywaydb.core.Flyway
@@ -9,9 +10,6 @@ import org.typelevel.otel4s.trace.Tracer
 import skunk.Session
 import weaver.GlobalResource
 import weaver.GlobalWrite
-
-/** Skunk client shared by all integration suites. Each `use` borrows a session from the pool. */
-final case class SkunkClient(session: Resource[IO, Session[IO]])
 
 /**
  * Starts one PostgreSQL container for the whole test run, applies the Flyway migrations from

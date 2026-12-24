@@ -1,4 +1,4 @@
-package amicabet.service
+package ai.amicabet.service
 
 import java.security.KeyFactory
 import java.security.interfaces.RSAPrivateCrtKey
@@ -10,7 +10,6 @@ import java.util.Base64
 import java.util.Date
 import java.util.UUID
 
-import amicabet.api.Jwk
 import cats.effect.IO
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.JWSHeader

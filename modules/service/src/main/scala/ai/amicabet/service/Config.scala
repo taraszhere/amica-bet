@@ -1,4 +1,4 @@
-package amicabet.service
+package ai.amicabet.service
 
 import cats.effect.IO
 
