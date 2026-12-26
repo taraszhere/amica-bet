@@ -16,7 +16,7 @@ export function ExampleBet() {
       </div>
       <p className="bet-title">Bears beat the Packers on Sunday</p>
       <div className="row meta">
-        <span className="pool num">10 each · pool 20</span>
+        <span className="pool num">10 tokens each · pool 20</span>
         <span className="status"><span className="dot" />Both voted. You won 20 tokens</span>
       </div>
     </div>
