@@ -1,3 +1,9 @@
+/**
+ * ************************
+ *    AmicaBet Service    *
+ * ************************
+ */
+
 lazy val root = (project in file("."))
   .aggregate(smithy, domain, service, integrationTest)
   .settings(
@@ -22,8 +28,13 @@ lazy val domain = module("domain")
 
 lazy val service = module("service")
   .dependsOn(smithy, domain)
+  .enablePlugins(JavaAppPackaging, DockerPlugin, Versioning)
   .settings(
-    name := "amicabet-service",
+    name                := "amicabet-service",
+    Compile / mainClass := Some("ai.amicabet.AmicabetService"),
+    dockerBaseImage     := "eclipse-temurin:21-jre",
+    dockerExposedPorts  := Seq(8080),
+    Docker / version    := dynverGitDescribeOutput.value.mkVersion(Versioning.dockerTag, "latest"),
     libraryDependencies ++= Seq(
       // The same version as the codegen plugin in project/plugins.sbt
       "com.disneystreaming.smithy4s" %% "smithy4s-core"   % smithy4sVersion.value,
@@ -46,6 +57,7 @@ lazy val service = module("service")
       Dependency.bcrypt,
       Dependency.log4catsCore,
       Dependency.log4catsSlf4j,
+      Dependency.circeConfig,
       // Loaded at runtime only: Flyway's PostgreSQL support, the JDBC driver and the log output
       Dependency.flywayPostgresql % Runtime,
       Dependency.postgresql       % Runtime,
@@ -56,12 +68,14 @@ lazy val service = module("service")
 lazy val integrationTest = module("integration-test")
   .dependsOn(service)
   .settings(
+    Test / test := (Test / test).dependsOn(service / Docker / publishLocal).value,
     libraryDependencies ++= Seq(
       Dependency.skunk,
       Dependency.flywayCore,
       Dependency.http4sClient,
       Dependency.nimbusJoseJwt,
       Dependency.weaverCats,
+      Dependency.testcontainers,
       Dependency.testcontainersPostgresql,
-    ).map(_ % Test)
+    ).map(_ % Test),
   )

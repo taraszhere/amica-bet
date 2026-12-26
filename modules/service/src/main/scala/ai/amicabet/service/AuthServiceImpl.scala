@@ -1,7 +1,12 @@
-package ai.service
+package ai.amicabet.service
 
 import java.util.UUID
 
+import ai.amicabet.*
+import ai.amicabet.repository.BettorRepository
+import ai.amicabet.repository.Credentials
+import ai.amicabet.util.Passwords
+import ai.amicabet.util.Tokens
 import amicabet.common.*
 import amicabet.service.*
 import cats.effect.IO

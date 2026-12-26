@@ -1,4 +1,4 @@
-package ai.amicabet
+package ai.amicabet.resources.util
 
 import cats.effect.IO
 import cats.effect.Resource

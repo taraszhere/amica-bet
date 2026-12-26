@@ -1,10 +1,11 @@
 package ai.amicabet.resources
 
-import ai.amicabet.SkunkClient
+import ai.amicabet.resources.util.SkunkClient
 import cats.effect.IO
 import cats.effect.Resource
+import com.dimafeng.testcontainers.PostgreSQLContainer
 import org.flywaydb.core.Flyway
-import org.testcontainers.postgresql.PostgreSQLContainer
+import org.testcontainers.utility.DockerImageName
 import org.typelevel.otel4s.metrics.Meter
 import org.typelevel.otel4s.trace.Tracer
 import skunk.Session
@@ -31,7 +32,7 @@ object PersistenceResources extends GlobalResource:
   private val postgresContainer: Resource[IO, PostgreSQLContainer] =
     Resource.make {
       IO.blocking {
-        val container = PostgreSQLContainer("postgres:17-alpine")
+        val container = PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"))
         container.start()
         container
       }
@@ -42,7 +43,7 @@ object PersistenceResources extends GlobalResource:
     IO.blocking {
       Flyway
         .configure()
-        .dataSource(container.getJdbcUrl, container.getUsername, container.getPassword)
+        .dataSource(container.jdbcUrl, container.username, container.password)
         .load()
         .migrate()
     }.void
@@ -52,8 +53,8 @@ object PersistenceResources extends GlobalResource:
   ): Resource[IO, Resource[IO, Session[IO]]] =
     Session
       .Builder[IO]
-      .withHost(container.getHost)
-      .withPort(container.getMappedPort(5432))
-      .withUserAndPassword(container.getUsername, container.getPassword)
-      .withDatabase(container.getDatabaseName)
+      .withHost(container.host)
+      .withPort(container.mappedPort(5432))
+      .withUserAndPassword(container.username, container.password)
+      .withDatabase(container.databaseName)
       .pooled(4)

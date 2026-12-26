@@ -1,4 +1,4 @@
-package ai.service
+package ai.amicabet.repository
 
 import java.util.UUID
 
@@ -24,13 +24,13 @@ object BettorRepository:
   def skunk(session: Resource[IO, Session[IO]]): BettorRepository[IO] =
     new BettorRepository[IO]:
 
-      def create(id: UUID, email: String, displayName: String, passwordHash: String) =
+      def create(id: UUID, email: String, displayName: String, passwordHash: String): IO[Boolean] =
         session.use(_.execute(insert)((id, email, displayName, passwordHash))).map {
           case Completion.Insert(rows) => rows == 1
           case _                       => false
         }
 
-      def findCredentials(email: String) =
+      def findCredentials(email: String): IO[Option[Credentials]] =
         session.use(_.option(selectCredentials)(email))
 
   // ON CONFLICT DO NOTHING inserts no row when the email is already taken

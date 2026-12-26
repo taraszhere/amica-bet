@@ -1,4 +1,4 @@
-package ai.service
+package ai.amicabet.util
 
 import java.security.KeyFactory
 import java.security.interfaces.RSAPrivateCrtKey

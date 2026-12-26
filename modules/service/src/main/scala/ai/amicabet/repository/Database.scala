@@ -1,5 +1,6 @@
-package ai.service
+package ai.amicabet.repository
 
+import ai.amicabet.config.DatabaseConfig
 import cats.effect.IO
 import cats.effect.Resource
 import org.flywaydb.core.Flyway

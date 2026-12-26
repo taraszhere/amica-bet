@@ -2,11 +2,11 @@ package ai.amicabet.suite
 
 import java.util.UUID
 
-import ai.amicabet.SkunkClient
-import ai.service.AuthServiceImpl
-import ai.service.BettorRepository
-import ai.service.Routes
-import ai.service.Tokens
+import ai.amicabet.repository.BettorRepository
+import ai.amicabet.resources.util.SkunkClient
+import ai.amicabet.routes.Routes
+import ai.amicabet.service.AuthServiceImpl
+import ai.amicabet.util.Tokens
 import amicabet.common.*
 import amicabet.service.*
 import cats.effect.IO
@@ -42,7 +42,7 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   /** A new email for each test, so tests do not share bettors. */
   private def newEmail: Email = Email(s"${UUID.randomUUID()}@example.com")
 
-  test("register creates a bettor with 100 tokens and a hashed password") { res =>
+  test("register creates a bettor with 100 tokens and a hashed password") { case Res(auth, db) =>
     val email = newEmail
     val select = sql"""
       SELECT email, display_name, password_hash, balance
@@ -51,8 +51,8 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
     """.query(text *: text *: text *: int4)
 
     for
-      output <- res.auth.register(email, DisplayName("Ana"), password)
-      row    <- res.db.session.use(_.unique(select)(output.bettor.id.value))
+      output <- auth.register(email, DisplayName("Ana"), password)
+      row    <- db.session.use(_.unique(select)(output.bettor.id.value))
       (storedEmail, displayName, hash, balance) = row
     yield expect.all(
       output.bettor.displayName == DisplayName("Ana"),

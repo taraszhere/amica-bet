@@ -1,5 +1,11 @@
-package ai.service
+package ai.amicabet
 
+import ai.amicabet.config.AppConfig
+import ai.amicabet.repository.BettorRepository
+import ai.amicabet.repository.Database
+import ai.amicabet.routes.Routes
+import ai.amicabet.service.AuthServiceImpl
+import ai.amicabet.util.Tokens
 import cats.effect.IO
 import cats.effect.IOApp
 import cats.effect.Resource
@@ -8,13 +14,13 @@ import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.server.Server
 
 /** Runs the API on port 8080. Only KrakenD can reach it. */
-object Main extends IOApp.Simple:
+object AmicabetService extends IOApp.Simple:
 
   def run: IO[Unit] = server.useForever
 
   private val server: Resource[IO, Server] =
     for
-      config  <- Resource.eval(Config.fromEnv)
+      config  <- Resource.eval(AppConfig.load)
       _       <- Resource.eval(Database.migrate(config.database))
       session <- Database.sessionPool(config.database)
       tokens  <- Resource.eval(Tokens.fromPem(config.jwtPrivateKey))

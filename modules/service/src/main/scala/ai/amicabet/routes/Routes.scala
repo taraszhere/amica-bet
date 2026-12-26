@@ -1,4 +1,4 @@
-package ai.service
+package ai.amicabet.routes
 
 import amicabet.common.UnknownError
 import amicabet.service.AuthService
