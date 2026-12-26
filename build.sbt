@@ -28,13 +28,17 @@ lazy val domain = module("domain")
 
 lazy val service = module("service")
   .dependsOn(smithy, domain)
-  .enablePlugins(JavaAppPackaging, DockerPlugin, Versioning)
+  .enablePlugins(JavaAppPackaging, DockerPlugin)
   .settings(
     name                := "amicabet-service",
     Compile / mainClass := Some("ai.amicabet.AmicabetService"),
     dockerBaseImage     := "eclipse-temurin:21-jre",
     dockerExposedPorts  := Seq(8080),
-    Docker / version    := dynverGitDescribeOutput.value.mkVersion(Versioning.dockerTag, "latest"),
+    Docker / version    := version.value.replace('+', '-'),
+    dockerAliases ++= dynverGitDescribeOutput.value.toSeq.map { out =>
+      dockerAlias.value.withTag(Some(out.commitSuffix.sha))
+    },
+    dockerUpdateLatest := true,
     libraryDependencies ++= Seq(
       // The same version as the codegen plugin in project/plugins.sbt
       "com.disneystreaming.smithy4s" %% "smithy4s-core"   % smithy4sVersion.value,
@@ -66,21 +70,10 @@ lazy val service = module("service")
     ),
   )
 
-lazy val publishTestImage =
-  taskKey[Unit]("Publishes the service image to the local Docker daemon as `latest`")
-
 lazy val integrationTest = module("integration-test")
   .dependsOn(service)
   .settings(
-    publishTestImage := {
-      val stateValue = state.value
-      val withLatest = Project.extract(stateValue).appendWithoutSession(
-        Seq(service / Docker / version := "latest"),
-        stateValue,
-      )
-      Project.extract(withLatest).runTask(service / Docker / publishLocal, withLatest)
-    },
-    Test / test := (Test / test).dependsOn(publishTestImage).value,
+    Test / test := (Test / test).dependsOn(service / Docker / publishLocal).value,
     libraryDependencies ++= Seq(
       Dependency.skunk,
       Dependency.flywayCore,
