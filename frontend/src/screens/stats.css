@@ -70,9 +70,9 @@
 .st-skeleton { display: grid; gap: var(--space-lg); }
 
 /* The one authored moment: bars grow from zero on first load, then the labels fade in. */
-.st-bar.grow, .st-mini.grow { animation: st-grow var(--dur-sheet) var(--ease-out) both; }
+.st-bar.grow, .st-mini.grow { animation: st-grow var(--dur-base) var(--ease-out) both; }
 .st-mini.grow { animation-delay: calc(var(--i) * 50ms); }
-.st-bar.grow .st-seg { animation: st-fade var(--dur-fast) var(--ease-out) var(--dur-base) both; }
+.st-bar.grow .st-seg { animation: st-fade var(--dur-fast) var(--ease-out) var(--dur-fast) both; }
 @keyframes st-grow { from { transform: scaleX(0); } }
 @keyframes st-fade { from { opacity: 0; } }
 

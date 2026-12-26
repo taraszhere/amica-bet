@@ -281,9 +281,10 @@ screen gets **one authored moment**; everything else is quick feedback.
 
 | Token            | Value                          | Use |
 |------------------|--------------------------------|-----|
-| `--dur-press`    | 120ms                          | Button press scale |
+| `--dur-press`    | 160ms                          | Button press scale |
 | `--dur-fast`     | 200ms                          | Tab underline, color and border changes |
-| `--dur-base`     | 320ms                          | Toasts, list item entrance |
+| `--dur-base`     | 280ms                          | List item entrance, other small entrances |
+| `--dur-toast`    | 400ms with `ease`              | Toasts (Sonner style, calm and interruptible) |
 | `--dur-sheet`    | 380ms                          | Bottom sheet in and out |
 | `--ease-out`     | cubic-bezier(.16, 1, .3, 1)    | Things arriving: cards, toasts |
 | `--ease-sheet`   | cubic-bezier(.32, .72, 0, 1)   | Sheets and anything dragged |
@@ -307,14 +308,21 @@ more room on a phone.
   says "fresh data"; animating every update would be noise.
 - The new-bet sheet slides up from the bottom with `--ease-sheet` over
   `--dur-sheet`; the scrim fades over `--dur-fast`.
-- Toasts drop in from the top with `--ease-out` and leave after 2.6s.
+- Toasts drop in from the top over `--dur-toast` with `ease` and leave
+  after 2.6s.
+- Every UI animation other than sheets and toasts stays under 300ms.
+  *Why:* longer UI motion feels slow (motion review, phase 6).
+- Entrances start from `scale(0.95)` or a small offset with opacity,
+  never from `scale(0)`. Hover motion only runs under
+  `(hover: hover) and (pointer: fine)`.
 - Skeleton shimmer runs at 1.4s per cycle.
 - Only `transform` and `opacity` animate (plus the row height in the
   authored moment). *Why:* they stay smooth on mid-range phones.
 
 **Reduced motion:** under `prefers-reduced-motion: reduce`, nothing
-moves. Elements appear in their final place, the friend row stays
-open, the shimmer stops, and the sheet appears without sliding.
+moves: no keyframes, no transforms. Fades and color changes stay, so a
+state change still reads. The friend row stays open, the shimmer stops,
+and the sheet appears without sliding.
 *Why:* PRODUCT.md requires the app to work fully with motion off.
 
 ## Components

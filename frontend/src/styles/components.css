@@ -146,7 +146,7 @@ textarea::placeholder { color: var(--ink-muted); font-weight: 500; }
   position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 30;
   width: max-content; max-width: min(90vw, 420px); padding: 11px var(--space-md); border-radius: var(--radius-md);
   background: var(--ink); color: var(--card); font-weight: 600; font-size: 0.90625rem;
-  transform: translate(-50%, -160%); transition: transform var(--dur-base) var(--ease-out);
+  transform: translate(-50%, -160%); transition: transform var(--dur-toast) ease;
 }
 .toast.show { transform: translate(-50%, 0); }
 .toast:empty { visibility: hidden; }

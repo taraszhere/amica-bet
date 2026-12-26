@@ -49,10 +49,19 @@ export function Home() {
   useEffect(() => {
     const row = friendRow.current;
     if (!row || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const onScroll = () => row.style.setProperty("--fold", Math.min(1, scrollY / 110).toFixed(3));
-    onScroll();
+    // Set opacity and transform on the row itself, once per frame (no CSS variable recalc).
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const fold = Math.min(1, scrollY / 110);
+      row.style.opacity = String(1 - fold);
+      row.style.transform = `scale(${1 - fold * 0.3})`;
+      row.style.visibility = fold === 1 ? "hidden" : "";
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply); };
+    apply();
     addEventListener("scroll", onScroll, { passive: true });
-    return () => removeEventListener("scroll", onScroll);
+    return () => { removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, [load]);
 
   useEffect(() => { if (load === "ready") firstLoad.current = false; });

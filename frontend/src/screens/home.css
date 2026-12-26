@@ -2,13 +2,11 @@
 
 
 
-/* Friend row: the authored moment folds it as it scrolls away (--fold 0..1). */
+/* Friend row: the authored moment. Home.tsx shrinks and fades it as it scrolls away. */
 .friend-row {
-  --fold: 0;
   display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none;
   padding: var(--space-xs) var(--space-md) 14px;
-  opacity: calc(1 - var(--fold));
-  transform: scale(calc(1 - var(--fold) * 0.3)); transform-origin: 50% 0;
+  transform-origin: 50% 0; /* Home.tsx scales and fades the row as it scrolls away */
 }
 .friend-row::-webkit-scrollbar { display: none; }
 .friend {
@@ -60,6 +58,4 @@
 .state.small { padding: var(--space-xl) var(--space-md); }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .friend-row { opacity: 1; transform: none; }
-}
+

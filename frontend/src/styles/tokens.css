@@ -46,9 +46,10 @@
   --shadow-sheet: 0 -12px 40px -12px rgba(20, 22, 43, 0.25);
 
   /* Motion */
-  --dur-press: 120ms;
+  --dur-press: 160ms;
   --dur-fast: 200ms;
-  --dur-base: 320ms;
+  --dur-base: 280ms;
+  --dur-toast: 400ms;
   --dur-sheet: 380ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);

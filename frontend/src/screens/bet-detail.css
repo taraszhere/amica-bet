@@ -89,13 +89,12 @@
 .bd-state .btn { flex: none; min-width: 200px; text-decoration: none; }
 
 /* The authored moment: the two sides slide in toward the pool, the first time the bet shows. */
-.bd-layout.enter .bd-side.yes { animation: bd-from-left var(--dur-sheet) var(--ease-out) both; }
-.bd-layout.enter .bd-side.no { animation: bd-from-right var(--dur-sheet) var(--ease-out) both; }
+.bd-layout.enter .bd-side.yes { animation: bd-from-left var(--dur-base) var(--ease-out) both; }
+.bd-layout.enter .bd-side.no { animation: bd-from-right var(--dur-base) var(--ease-out) both; }
 .bd-layout.enter .bd-pool { animation: bd-pop var(--dur-base) var(--ease-out) both; animation-delay: var(--dur-fast); }
-.bd-layout.enter .bd-history { animation: rise var(--dur-base) var(--ease-out) both; animation-delay: var(--dur-press); }
 @keyframes bd-from-left { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes bd-from-right { from { opacity: 0; transform: translateX(24px); } }
-@keyframes bd-pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes bd-pop { from { opacity: 0; transform: scale(0.95); } }
 
 /* Skeleton shapes on the mist face-off panel: the shimmer fades into mist there, so they sit as plain white shapes. */
 .bd-faceoff .sk { background: var(--card); animation: none; }
