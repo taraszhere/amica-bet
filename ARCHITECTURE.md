@@ -116,6 +116,11 @@ KrakenD sets (see section 7), never from the request body.
 Every operation outside AuthService uses the `CallerInput` mixin, which
 reads the caller from the `X-Bettor-Id` header.
 
+The services are in the Smithy namespace `amicabet.service`, and the
+shared shapes and errors in `amicabet.common`
+(`smithy/src/main/smithy/amicabet/`). Smithy4s generates the Scala code
+into packages with the same names.
+
 Errors: UnknownError (500, on every service), Unauthorized, NotFound,
 NotFriends, InsufficientBalance,
 BetNotPending, BetNotActive, AlreadyVoted, EmailTaken.
@@ -152,17 +157,29 @@ amica-bet/
 ├── modules/
 │   ├── domain/            pure rules: bet states, settle, stats
 │   ├── service/           http4s routes, database access, config, main
-│   └── integration-test/  tests against the server and a real database
+│   └── integration-test/  tests against the service's Docker image and a real database
 ├── frontend/           TypeScript app (not an sbt module)
 └── gateway/            KrakenD config
 ```
 
-| Module           | Depends on      | Holds                                         |
-|------------------|-----------------|-----------------------------------------------|
-| smithy           | -               | .smithy files and the generated Scala code    |
-| domain           | -               | plain Scala: no http, no database, no effects |
-| service          | smithy, domain  | service implementations, repositories, Main   |
-| integration-test | service         | end-to-end tests with a real database         |
+| Module           | Depends on     | Holds                                               |
+|------------------|----------------|-----------------------------------------------------|
+| smithy           | -              | .smithy files and the generated Scala code          |
+| domain           | -              | plain Scala: no http, no database, no effects       |
+| service          | smithy, domain | service implementations, repositories, config, main |
+| integration-test | service        | end-to-end tests against the Docker image           |
+
+The code we write is in packages under `ai.amicabet`, apart from the
+generated `amicabet.*` code:
+
+| Package                  | Holds                                               |
+|--------------------------|-----------------------------------------------------|
+| `ai.amicabet`            | `AmicabetService`, the main class                   |
+| `ai.amicabet.config`     | `AppConfig` and `DatabaseConfig`                    |
+| `ai.amicabet.repository` | Skunk repositories, session pool, Flyway            |
+| `ai.amicabet.routes`     | the http4s routes built from the Smithy services    |
+| `ai.amicabet.service`    | the service implementations, like `AuthServiceImpl` |
+| `ai.amicabet.util`       | password hashing and JWT signing                    |
 
 The server talks to the database through small capability traits,
 one for each area, for example `BettorRepository[F]` and
@@ -180,9 +197,10 @@ effects, so unit tests for them are fast and simple.
 - **Access:** Skunk, with plain SQL in the `sql"..."` interpolator.
   Queries use the `FROM a, b WHERE ...` style.
 - **Migrations:** Flyway, with files in
-  `modules/service/src/main/resources/db/migration`. Flyway uses the
-  PostgreSQL JDBC driver only to run migrations. Skunk does all
-  other database work.
+  `modules/service/src/main/resources/db/migration`. The API runs them
+  at startup, before it opens its port. Flyway uses the PostgreSQL
+  JDBC driver only to run migrations. Skunk does all other database
+  work.
 
 ```sql
 CREATE TABLE bettor (
@@ -318,7 +336,7 @@ KrakenD Community Edition is the gateway. It is open source and free
 | Kind        | Where                             | What it tests                                      | CI workflow       |
 |-------------|-----------------------------------|----------------------------------------------------|-------------------|
 | Unit        | modules/{domain,service}/src/test | domain rules, services with fake repositories      | Unit tests        |
-| Integration | modules/integration-test/         | full API with a real PostgreSQL                    | Integration tests |
+| Integration | modules/integration-test/         | the service's Docker image with a real PostgreSQL  | Integration tests |
 | Format      | whole repo                        | scalafmt and scalafix rules                        | Formatting        |
 | Gateway     | gateway/                          | KrakenD config syntax and routes (`krakend check`) | Gateway           |
 
@@ -331,10 +349,23 @@ KrakenD Community Edition is the gateway. It is open source and free
 
 **Integration tests**
 
-- Testcontainers starts one PostgreSQL in Docker, shared by all
-  suites through weaver's `GlobalResource`. Flyway runs the migrations.
-- The tests call the http4s routes in memory, with no network and
-  no KrakenD. Each request sets `X-Bettor-Id` to act as a bettor.
+- `sbt integration-test/test` first builds the service image with
+  `service / Docker / publishLocal`, tagged `latest`. `testOnly` skips
+  this step and uses the image that is already in the local Docker.
+- `SharedResources`, a weaver `GlobalResource`, starts two containers
+  on one Docker network with Testcontainers, shared by all suites:
+  PostgreSQL (`postgres:17-alpine`) and `amicabet-service:latest`.
+  The service gets the database settings and a fresh JWT key through
+  its environment variables, the same way as in production.
+- The service runs the Flyway migrations at startup. The tests wait
+  until `/.well-known/jwks.json` answers, so the schema is ready
+  before any suite starts.
+- The service's own log lines show in the test output with a
+  `[service]` prefix, so a failed start shows its real error.
+- The tests call the service over HTTP with the Smithy4s client,
+  with no KrakenD. Requests to private routes set `X-Bettor-Id`
+  themselves to act as a bettor. A Skunk session pool lets a test
+  read the rows the service wrote.
 - Each test creates its own bettors, so tests do not share data.
 
 **Frontend tests:** after the MVP.
@@ -353,7 +384,7 @@ Browser ──> Cloudflare Pages (frontend)
 - **Frontend:** `frontend/` builds to static files on Cloudflare Pages.
 - **Backend:** one Docker Compose file runs KrakenD, the API and
   PostgreSQL on the Oracle ARM VM. The API image comes from
-  sbt-native-packager.
+  sbt-native-packager (see "API image" below).
 - **Network:** the Cloudflare Tunnel reaches only KrakenD. The API
   and PostgreSQL have no public port.
 - **Domain:** the frontend and the gateway use the same domain,
@@ -362,8 +393,22 @@ Browser ──> Cloudflare Pages (frontend)
 - **Secrets:** the JWT private key and the database password come
   from environment variables, never from the repo.
 
-The API reads these environment variables at startup and stops if one
-is missing:
+**API image**
+
+- `sbt service/Docker/publishLocal` builds `amicabet-service` on
+  `eclipse-temurin:21-jre`, with `ai.amicabet.AmicabetService` as the
+  main class and port 8080 open.
+- Each build gets three tags: the version from sbt-dynver (taken from
+  the git tags and commit, with `+` changed to `-`), the commit sha,
+  and `latest`. sbt-dynver needs the full git history, so the sbt
+  workflows check out with `fetch-depth: 0`.
+
+**Configuration**
+
+`modules/service/src/main/resources/application.conf` reads every
+setting from an environment variable with HOCON substitution, for
+example `host = ${DB_HOST}`. circe-config decodes it into `AppConfig`
+and `DatabaseConfig`. The API stops at startup if one is missing:
 
 | Variable          | Holds                                                  |
 |-------------------|--------------------------------------------------------|
