@@ -1,0 +1,53 @@
+# Runs AmicaBet on your machine: PostgreSQL, the API and the KrakenD gateway.
+# Only the gateway is open to your machine, at http://localhost:8080.
+# How to start it: "Run it locally" in README.md.
+name: amicabet
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: amicabet
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?make the .env file first, see README.md}
+      POSTGRES_DB: amicabet
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amicabet -d amicabet"]
+      interval: 2s
+      retries: 30
+
+  api:
+    # Built on your machine by `sbt service/Docker/publishLocal`, never pulled
+    image: amicabet-service:latest
+    pull_policy: never
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: amicabet
+      DB_NAME: amicabet
+      # Both read from the .env file next to this one
+      DB_PASSWORD: ${DB_PASSWORD:?make the .env file first, see README.md}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?make the .env file first, see README.md}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Healthy once migrations ran and the server answers
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/.well-known/jwks.json"]
+      interval: 2s
+      retries: 30
+
+  gateway:
+    image: krakend:2.13
+    command: ["run", "--config", "/etc/krakend/krakend.json"]
+    volumes:
+      - ./gateway:/etc/krakend:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

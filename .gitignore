@@ -18,3 +18,5 @@ metals.sbt
 
 *.class
 *.log
+
+.env
