@@ -1,0 +1,100 @@
+/* Bet detail (DESIGN.md). Classes start with bd- so they never meet another screen's. */
+
+.bd { padding-top: 0; }
+
+.bd-back {
+  justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2xs);
+  min-height: var(--tap); padding-right: var(--space-sm); margin-left: calc(var(--space-2xs) * -1);
+  color: var(--ink-muted); font: var(--text-label); font-weight: 600; text-decoration: none;
+}
+@media (hover: hover) { .bd-back:hover { color: var(--ink); } }
+
+.bd-layout { display: grid; gap: var(--space-sm); align-items: start; }
+.bd-main { display: grid; gap: var(--space-sm); }
+/* From 900px the history sits beside the bet, like a second card column on the main screen. */
+@media (min-width: 900px) {
+  .bd-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  /* The history stays in view beside a long description; 72px clears the sticky header. */
+  .bd-history { position: sticky; top: 72px; }
+}
+
+/* The bet */
+.bd-hero { gap: var(--space-sm); padding: var(--space-lg) var(--space-md) var(--space-md); }
+.bd-hero > .status { margin: 0; font: var(--text-label); color: var(--ink-muted); }
+.bd-title { margin: 0; font: var(--text-headline); overflow-wrap: anywhere; }
+.bd-by { margin: calc(var(--space-2xs) * -1) 0 0; display: flex; align-items: center; gap: var(--space-2xs); font: var(--text-label); color: var(--ink-muted); }
+.bd-when { flex: none; }
+/* The full description: no clamp here, and line breaks the creator typed are kept. */
+.bd-desc { margin: 0; color: var(--ink-muted); white-space: pre-line; overflow-wrap: anywhere; max-width: 65ch; }
+
+/* Face-off: you and the friend, with the pool between you. */
+.bd-faceoff {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: var(--space-xs);
+  margin-top: var(--space-xs); padding: var(--space-md) var(--space-xs);
+  border-radius: var(--radius-md); background: var(--mist);
+}
+.bd-side { display: grid; justify-items: center; gap: var(--space-2xs); text-align: center; }
+.bd-ring { position: relative; padding: 3px; border-radius: 50%; background: var(--card); margin-bottom: var(--space-2xs); }
+.bd-side.won .bd-ring { background: var(--mint); }
+.bd-won {
+  position: absolute; left: 50%; bottom: calc(var(--space-2xs) * -1); transform: translateX(-50%);
+  padding: 2px var(--space-xs); border-radius: var(--radius-pill); background: var(--mint); color: var(--ink);
+  font: var(--text-micro); border: 2px solid var(--mist);
+}
+.bd-side-name { max-width: 100%; font: var(--text-body); font-weight: 700; }
+.bd-says { font: var(--text-label); color: var(--ink-muted); }
+.bd-pool { display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 0 var(--space-2xs); text-align: center; }
+.bd-pool-num { font: var(--text-display); letter-spacing: -0.02em; }
+.bd-pool-label { font: var(--text-label); color: var(--ink-muted); white-space: nowrap; }
+
+/* Next step */
+.bd-actions { display: grid; gap: var(--space-xs); margin-top: var(--space-2xs); }
+.bd-ask { margin: 0; font: var(--text-label); color: var(--ink-muted); }
+.bd-ask b { color: var(--ink); }
+/* "Accept 250 tokens" is longer than "Pass", so the primary takes more room and never wraps. */
+.bd-actions .btn { white-space: nowrap; }
+.bd-actions .btn.primary { flex-grow: 1.6; }
+
+/* What happened */
+.bd-history { gap: var(--space-sm); }
+.bd-history-title { margin: 0; font: var(--text-title); }
+.bd-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.bd-step { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-sm); padding-bottom: var(--space-md); }
+.bd-step:last-child { padding-bottom: 0; }
+/* The line that joins one mark to the next. */
+.bd-step:not(:last-child)::before {
+  content: ""; position: absolute; left: 10px; top: 24px; bottom: 2px; width: 2px;
+  border-radius: var(--radius-pill); background: var(--line);
+}
+.bd-mark {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--card);
+}
+.bd-step.next .bd-mark { background: var(--card); border: 2px dashed var(--ink-muted); }
+.bd-step.you .bd-mark { background: var(--card); border: 2px solid var(--coral); box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 11px var(--coral); }
+.bd-step.won .bd-mark { background: var(--mint); color: var(--ink); }
+.bd-step.off .bd-mark { background: var(--line); color: var(--ink-muted); }
+.bd-step-body { display: grid; gap: 2px; padding-top: 1px; }
+.bd-step-text { font: var(--text-label); font-weight: 600; overflow-wrap: anywhere; }
+.bd-step.next .bd-step-text { color: var(--ink-muted); }
+.bd-step.you .bd-step-text { color: var(--coral-deep); }
+.bd-step.won .bd-step-text { color: var(--mint-deep); }
+.bd-step-detail { font: var(--text-label); color: var(--ink-muted); }
+.bd-step-when { padding-top: 2px; font: var(--text-label); color: var(--ink-muted); white-space: nowrap; }
+
+/* Not found and failed loads */
+.bd-state { display: grid; justify-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--space-md); text-align: center; }
+.bd-state h1 { margin: 0; font: var(--text-headline); }
+.bd-state p { margin: 0; max-width: 36ch; color: var(--ink-muted); }
+.bd-state .btn { flex: none; min-width: 200px; text-decoration: none; }
+
+/* The authored moment: the two sides slide in toward the pool, the first time the bet shows. */
+.bd-layout.enter .bd-side.yes { animation: bd-from-left var(--dur-base) var(--ease-out) both; }
+.bd-layout.enter .bd-side.no { animation: bd-from-right var(--dur-base) var(--ease-out) both; }
+.bd-layout.enter .bd-pool { animation: bd-pop var(--dur-base) var(--ease-out) both; animation-delay: var(--dur-fast); }
+@keyframes bd-from-left { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes bd-from-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes bd-pop { from { opacity: 0; transform: scale(0.95); } }
+
+/* Skeleton shapes on the mist face-off panel: the shimmer fades into mist there, so they sit as plain white shapes. */
+.bd-faceoff .sk { background: var(--card); animation: none; }

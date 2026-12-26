@@ -21,11 +21,23 @@ export function stageOf(bet: Bet, me: BettorId): Stage {
   }
 }
 
-export function tabOf(stage: Stage): Tab {
-  if (stage === "answer") return "move";
-  if (stage === "vote" || stage === "voted") return "live";
-  if (stage === "sent") return "waiting";
-  return "done";
+/** The tabs a bet shows in. A live bet you haven't voted on is in "Your move" and in "Live". */
+export function tabsOf(stage: Stage): Tab[] {
+  if (stage === "answer") return ["move"];
+  if (stage === "vote") return ["move", "live"];
+  if (stage === "voted") return ["live"];
+  if (stage === "sent") return ["waiting"];
+  return ["done"];
+}
+
+/** True when the bet waits on the person looking at it. */
+export function needsMe(stage: Stage): boolean {
+  return stage === "answer" || stage === "vote";
+}
+
+/** "1 token", "20 tokens". */
+export function tokens(n: number): string {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? "token" : "tokens"}`;
 }
 
 /** First word of a display name, for short lines like "Jake won". */
@@ -44,9 +56,9 @@ export function statusLine(bet: Bet, me: BettorId): string {
   switch (stageOf(bet, me)) {
     case "answer": return `${name} challenged you`;
     case "sent": return `Waiting for ${name} to accept`;
-    case "vote": return "Live. Vote when it's decided";
+    case "vote": return "Your vote: who won?";
     case "voted": return `You voted. Waiting on ${name}`;
-    case "won": return `You won ${bet.wager * 2} tokens`;
+    case "won": return `You won ${tokens(bet.wager * 2)}`;
     case "lost": return `${name} won`;
     case "void": return "Votes didn't match. Wagers back";
     case "rejected": return `${name} said no`;

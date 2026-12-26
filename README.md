@@ -46,7 +46,8 @@ web app with only what two people need to bet.
 | KrakenD gateway config                                 | Done        |
 | Docker Compose: PostgreSQL, API and KrakenD            | Next        |
 | FriendService, BetService and StatsService             | Planned     |
-| Frontend                                               | Planned     |
+| Design system (DESIGN.md) and main screen             | Done        |
+| Other frontend screens                                 | In review   |
 | Deployment                                             | Planned     |
 
 ## Tech stack
@@ -59,7 +60,7 @@ web app with only what two people need to bet.
 | Gateway   | KrakenD Community Edition: checks the JWT, sets `X-Bettor-Id`   |
 | Tests     | weaver-cats, Testcontainers                                     |
 | Build     | sbt, scalafmt, scalafix, sbt-native-packager (Docker image)     |
-| Frontend  | Vite, React and TypeScript (planned)                            |
+| Frontend  | Vite, React and TypeScript (see DESIGN.md and frontend/)        |
 | Hosting   | Cloudflare Pages, Oracle VM with Docker Compose, Cloudflare Tunnel (planned) |
 
 ## Repository layout

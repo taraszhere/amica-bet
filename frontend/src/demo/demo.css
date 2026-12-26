@@ -4,8 +4,9 @@
   display: flex; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgba(20, 22, 43, 0.85); font: 600 12px/1 system-ui, sans-serif;
 }
-.demo-states a {
+.demo-states button {
+  border: 0; background: none; font: inherit; cursor: pointer;
   color: #fff; text-decoration: none; padding: 0 10px; height: 30px; display: grid; place-items: center;
   border-radius: 999px; opacity: 0.75;
 }
-.demo-states a[aria-current="page"] { background: #fff; color: #14162b; opacity: 1; }
+.demo-states button[aria-pressed="true"] { background: #fff; color: #14162b; opacity: 1; }

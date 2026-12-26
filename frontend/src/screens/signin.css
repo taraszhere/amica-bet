@@ -1,0 +1,84 @@
+/* Sign-in screen (log in and create account). Values come only from tokens.css. */
+
+.signin {
+  min-height: 100dvh; max-width: 440px; margin: 0 auto;
+  display: grid; align-content: start; gap: var(--space-lg);
+  padding: calc(var(--space-xl) + env(safe-area-inset-top)) var(--space-md) calc(var(--space-xl) + env(safe-area-inset-bottom));
+}
+
+/* Brand */
+.signin-brand { display: grid; gap: var(--space-sm); padding: 0 var(--space-2xs); }
+.wordmark-big { display: flex; align-items: center; gap: var(--space-sm); font: var(--text-headline); font-weight: 800; letter-spacing: -0.01em; }
+.big-logo { width: 56px; height: auto; flex: none; overflow: visible; }
+.signin-tagline { margin: var(--space-xs) 0 0; font: var(--text-display); letter-spacing: -0.02em; max-width: 12ch; }
+.signin-about { margin: 0; color: var(--ink-muted); max-width: 40ch; }
+
+/* The authored moment: the two friends' circles slide together and the overlap fills in. */
+.big-logo-left { animation: meet-left var(--dur-sheet) var(--ease-sheet) both; }
+.big-logo-right { animation: meet-right var(--dur-sheet) var(--ease-sheet) both; }
+.big-logo-overlap { animation: fill-in var(--dur-fast) var(--ease-out) both; animation-delay: var(--dur-base); }
+@keyframes meet-left { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes meet-right { from { opacity: 0; transform: translateX(6px); } }
+@keyframes fill-in { from { opacity: 0; } }
+
+/* Card and form */
+.card.signin-card { padding: var(--space-lg); gap: var(--space-md); }
+.signin-title { margin: 0; font: var(--text-headline); letter-spacing: -0.01em; }
+.signin-form { display: grid; gap: var(--space-md); }
+
+.field { display: grid; gap: var(--space-xs); }
+.field label { font: var(--text-label); font-weight: 600; }
+.input-wrap { position: relative; }
+.input-wrap input {
+  width: 100%; min-height: 48px; padding: 0 var(--space-md);
+  border: 1px solid transparent; border-radius: var(--radius-md); background: var(--mist);
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.input-wrap input:focus { background: var(--card); border-color: var(--periwinkle); }
+.input-wrap input:focus-visible { outline: 2.5px solid var(--periwinkle); outline-offset: 1px; }
+.input-wrap input[aria-invalid="true"] { border-color: var(--coral-deep); }
+.input-wrap.has-trailing input { padding-right: calc(var(--tap) + var(--space-2xs)); }
+.reveal {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  width: var(--tap); height: var(--tap); display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted);
+}
+@media (hover: hover) { .reveal:hover { color: var(--ink); } }
+.field-note { margin: 0; font: var(--text-label); color: var(--ink-muted); overflow-wrap: anywhere; }
+.field-note.error { color: var(--coral-deep); font-weight: 600; }
+
+.server-error {
+  padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--mist);
+  color: var(--coral-deep); font: var(--text-label); font-weight: 600;
+}
+.server-error:empty { display: none; }
+
+.signin-submit { position: relative; width: 100%; }
+.signin-submit .label.hidden { visibility: hidden; } /* keeps the button's width while busy */
+.signin-submit .spinner { position: absolute; }
+.signin-submit[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
+
+.inline-link {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  color: var(--periwinkle-deep); font-weight: 700; text-underline-offset: 3px;
+}
+/* Inside the error box the link keeps the text line short and gets its 44px target from ::after. */
+.server-error .inline-link { position: relative; min-height: 0; }
+.server-error .inline-link::after { content: ""; position: absolute; inset: calc(var(--space-sm) * -1) calc(var(--space-xs) * -1); }
+.signin-switch { margin: 0; text-align: center; font: var(--text-label); color: var(--ink-muted); }
+
+/* Desktop: brand on the left, form on the right, both centered in the 880px column. */
+@media (min-width: 900px) {
+  .signin {
+    max-width: var(--content-max); align-content: center;
+    grid-template-columns: minmax(0, 1fr) 400px; align-items: center; gap: var(--space-2xl);
+  }
+  .big-logo { width: 72px; }
+  .card.signin-card { padding: var(--space-xl); }
+}
+
+/* The example bet only shows on wide screens; on a phone the form comes first. */
+.card.example-bet { display: none; } /* .card.x: wins over .card from components.css, which loads later */
+@media (min-width: 900px) {
+  .card.example-bet { display: grid; margin-top: var(--space-md); max-width: 360px; }
+}

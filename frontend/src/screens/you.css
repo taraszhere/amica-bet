@@ -1,0 +1,84 @@
+/* You screen (DESIGN.md tokens only). */
+
+.you-head { display: flex; align-items: center; gap: var(--space-sm); }
+
+.you-grid { display: grid; gap: var(--space-md); align-content: start; }
+
+/* Tokens card */
+.tokens { gap: var(--space-sm); }
+.tokens-label { margin: 0; font: var(--text-label); font-weight: 600; color: var(--ink-muted); }
+.tokens-big { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs); }
+.tokens-big .num { font: var(--text-display); font-size: 2.75rem; letter-spacing: -0.03em; }
+.tokens-big small { font: var(--text-label); color: var(--ink-muted); }
+
+/* Held is periwinkle underneath; what you can bet is the ink bar on top. */
+.split { height: 10px; border-radius: var(--radius-pill); background: var(--periwinkle); overflow: hidden; }
+.split-free {
+  display: block; height: 100%; background: var(--ink); border-radius: var(--radius-pill);
+  transform-origin: 0 50%; animation: split-grow var(--dur-base) var(--ease-out) both;
+}
+@keyframes split-grow { from { transform: scaleX(0); } }
+
+.tokens-held { margin: 0; display: flex; align-items: baseline; gap: var(--space-xs); font: var(--text-label); color: var(--ink-muted); }
+.tokens-held b { color: var(--ink); font-weight: 700; }
+.held-dot.none { background: var(--line); }
+.held-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--periwinkle); transform: translateY(-1px); }
+
+.tokens-note {
+  margin: var(--space-2xs) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--line);
+  font: var(--text-label); color: var(--ink-muted);
+}
+
+.tokens-skeleton { display: grid; gap: var(--space-sm); padding: var(--space-2xs) 0; }
+
+.tokens-error { display: grid; justify-items: start; gap: var(--space-xs); }
+.tokens-error p { margin: 0; color: var(--ink-muted); }
+.tokens-error .tokens-error-title { font: var(--text-title); color: var(--ink); }
+.tokens-error .btn { flex: none; margin-top: var(--space-2xs); }
+
+/* Links */
+.links { padding: var(--space-2xs) var(--space-md); gap: 0; }
+.link-row {
+  display: flex; align-items: center; gap: var(--space-sm); min-height: 56px;
+  color: var(--ink); text-decoration: none; font-weight: 600;
+}
+.link-row + .link-row { border-top: 1px solid var(--line); }
+.link-row > .icon:last-child { margin-left: auto; color: var(--ink-muted); transition: transform var(--dur-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .link-row:hover > .icon:last-child { transform: translateX(2px); } }
+.link-icon {
+  flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center;
+  background: var(--mist); color: var(--ink);
+}
+.link-icon .icon { width: 20px; height: 20px; }
+
+/* How a bet works: a numbered timeline, icons joined by a line. */
+.how { display: grid; gap: var(--space-sm); align-content: start; }
+.how .section-title { margin: 0; }
+.steps-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.step { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: var(--space-sm); padding-bottom: var(--space-md); }
+.step:last-child { padding-bottom: 0; }
+.step:not(:last-child)::before {
+  content: ""; position: absolute; left: 21.5px; top: 48px; bottom: var(--space-2xs);
+  width: 1px; background: var(--line);
+}
+.step-icon {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--periwinkle-wash); color: var(--periwinkle-deep);
+}
+.step h3 { margin: 0; padding-top: 10px; font: var(--text-body); font-weight: 700; }
+.step-num { color: var(--ink-muted); font-weight: 600; }
+.step p { margin: var(--space-2xs) 0 0; color: var(--ink-muted); font-size: 0.9375rem; max-width: 60ch; }
+
+.logout { flex: none; margin-top: var(--space-xs); }
+
+/* Desktop: tokens and links on the left, the explainer on the right. */
+@media (min-width: 900px) {
+  .you-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr;
+    grid-template-areas: "tokens how" "links how" "logout how"; column-gap: var(--space-xl);
+  }
+  .tokens { grid-area: tokens; }
+  .links { grid-area: links; }
+  .how { grid-area: how; padding-top: var(--space-xs); }
+  .logout { grid-area: logout; align-self: start; }
+}

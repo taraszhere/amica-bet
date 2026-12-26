@@ -255,10 +255,12 @@ border.
 - `--shadow-sheet`: `0 -12px 40px -12px rgba(20,22,43,.25)`. Bottom
   sheets.
 
-Sticky bars use the page color at 88% with `backdrop-filter: blur(12px)`
-so cards stay visible as they scroll under. That is the only blur.
-*Why:* it keeps context while scrolling; blur anywhere else is
-decoration.
+The header and the status tabs are solid Mist. Only the bottom bar is
+translucent (white at 92% with `backdrop-filter: blur(12px)`), and that
+is the only blur.
+*Why:* cards scrolling under a translucent header showed through as a
+blurred smear (review round 2); at the bottom the blur keeps context
+without competing with the balance.
 
 ## Shapes
 
@@ -279,9 +281,10 @@ screen gets **one authored moment**; everything else is quick feedback.
 
 | Token            | Value                          | Use |
 |------------------|--------------------------------|-----|
-| `--dur-press`    | 120ms                          | Button press scale |
+| `--dur-press`    | 160ms                          | Button press scale |
 | `--dur-fast`     | 200ms                          | Tab underline, color and border changes |
-| `--dur-base`     | 320ms                          | Toasts, list item entrance |
+| `--dur-base`     | 280ms                          | List item entrance, other small entrances |
+| `--dur-toast`    | 400ms with `ease`              | Toasts (Sonner style, calm and interruptible) |
 | `--dur-sheet`    | 380ms                          | Bottom sheet in and out |
 | `--ease-out`     | cubic-bezier(.16, 1, .3, 1)    | Things arriving: cards, toasts |
 | `--ease-sheet`   | cubic-bezier(.32, .72, 0, 1)   | Sheets and anything dragged |
@@ -305,21 +308,28 @@ more room on a phone.
   says "fresh data"; animating every update would be noise.
 - The new-bet sheet slides up from the bottom with `--ease-sheet` over
   `--dur-sheet`; the scrim fades over `--dur-fast`.
-- Toasts drop in from the top with `--ease-out` and leave after 2.6s.
+- Toasts drop in from the top over `--dur-toast` with `ease` and leave
+  after 2.6s.
+- Every UI animation other than sheets and toasts stays under 300ms.
+  *Why:* longer UI motion feels slow (motion review, phase 6).
+- Entrances start from `scale(0.95)` or a small offset with opacity,
+  never from `scale(0)`. Hover motion only runs under
+  `(hover: hover) and (pointer: fine)`.
 - Skeleton shimmer runs at 1.4s per cycle.
 - Only `transform` and `opacity` animate (plus the row height in the
   authored moment). *Why:* they stay smooth on mid-range phones.
 
 **Reduced motion:** under `prefers-reduced-motion: reduce`, nothing
-moves. Elements appear in their final place, the friend row stays
-open, the shimmer stops, and the sheet appears without sliding.
+moves: no keyframes, no transforms. Fades and color changes stay, so a
+state change still reads. The friend row stays open, the shimmer stops,
+and the sheet appears without sliding.
 *Why:* PRODUCT.md requires the app to work fully with motion off.
 
 ## Components
 
 ### Header
 Wordmark (logo mark plus "AmicaBet", Headline at 21px, weight 800) on
-the left, balance pill on the right. Sticky, translucent mist.
+the left, balance pill on the right. Sticky, solid Mist.
 
 ### Balance pill
 Ink pill, white tabular number, "tokens" in 60% white. Always visible
@@ -334,10 +344,14 @@ name. A coral ring marks a friend with a challenge waiting on you.
 ### Status tabs
 Underline tabs: Your move, Live, Waiting, Done. Selected: Ink text and
 a 2px Ink underline. "Your move" shows a coral count badge with Ink
-text when it is not zero. Sticky under the header.
+text when it is not zero; its space is kept while loading so the tabs
+do not move. Sticky under the header.
 
-- **Your move:** challenges sent to you (pending, you are the opponent).
-- **Live:** accepted bets; vote buttons live here.
+- **Your move:** everything that waits on you: challenges sent to you,
+  and live bets you have not voted on yet. *Why:* someone who opens the
+  app for a few seconds clears "Your move"; a vote hidden in another tab
+  never gets cast (review round 3).
+- **Live:** all accepted bets, voted or not.
 - **Waiting:** challenges you sent that the friend has not answered.
 - **Done:** settled, void and rejected bets.
 
@@ -350,7 +364,13 @@ status line with a colored dot; actions.
 
 Actions by state:
 - Challenge to you: primary "Accept 10", secondary "Pass".
-- Live: primary "I won", secondary "Marco won".
+- Live, not voted: status line "Your vote: who won?" in Coral Deep with
+  a coral dot, and two equal secondary buttons, "I won" and
+  "Marco won". A tap opens an inline confirm row on a Periwinkle Wash
+  panel: "Vote Marco won? You can't change it later." with primary
+  "Confirm vote" and secondary "Cancel".
+  *Why:* a filled "I won" nudged self-serving votes, and a vote is
+  final, so one mis-tap must not send it (review round 2).
 - You voted: no buttons, status "You voted. Waiting on Marco".
 - Others: no buttons.
 
@@ -359,10 +379,12 @@ Actions by state:
   Hover: Ink at 90%. Pressed: scale 0.97. Disabled: 40% opacity, no
   pointer. Busy: label replaced by a small spinner, width kept.
 - **Secondary:** white, Line border, Ink text. Same sizes and states.
-- **New bet:** 52px periwinkle square with 18px radius and a plus icon,
+- **New bet:** 52px periwinkle square with 14px radius (`--radius-md`) and a plus icon,
   in the middle of the bottom bar, `--shadow-raised`. Label "New bet"
   for screen readers.
 - One primary button per card. *Why:* the next step is never in doubt.
+  The exception is the vote: its two answers are equal secondaries,
+  because a primary would suggest the right answer.
 
 ### Bottom bar
 Fixed, white at 92% with blur, Line top border. Bets, Friends, New bet,
@@ -374,7 +396,11 @@ Bottom sheet, three steps with a 3-part progress bar: who (friend grid,
 much (big Display number with chips 5, 10, 20, 50 and "winner takes
 N"). Back and Next at the bottom; the last button says "Send to Marco".
 If a friend is selected in the friend row, the sheet starts at step 2.
-Errors show in Coral Deep above the buttons and name the fix.
+A 44px close button sits at the top right. Next stays disabled until
+the step is filled in (a friend picked, text typed). The placeholder
+never repeats a chip. Errors show in Coral Deep above the buttons and
+name the fix. New bet opens while the screen is still loading; step 1
+then shows skeleton friends.
 
 ### Toast
 Ink pill at the top, white text, one line. Says what just happened:

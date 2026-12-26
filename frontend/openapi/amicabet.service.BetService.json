@@ -1,0 +1,637 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "BetService",
+        "version": ""
+    },
+    "paths": {
+        "/bets": {
+            "get": {
+                "description": "The caller's bets, newest first, filtered by status if given.",
+                "operationId": "ListMyBets",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "$ref": "#/components/schemas/BetStatus"
+                        }
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListMyBets 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListMyBetsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "The caller challenges a friend. The bet starts as pending.",
+                "operationId": "CreateBet",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateBetRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "CreateBet 201 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreateBetResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "NotFriends 403 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFriendsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "InsufficientBalance 409 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InsufficientBalanceResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/bets/{betId}": {
+            "get": {
+                "description": "One bet, for its two players only.",
+                "operationId": "GetBet",
+                "parameters": [
+                    {
+                        "name": "betId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetBet 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetBetResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/bets/{betId}/answer": {
+            "put": {
+                "description": "The opponent accepts or rejects. Accepting holds the wager from both players.",
+                "operationId": "AnswerBet",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnswerBetRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "betId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AnswerBet 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnswerBetResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "409 Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/BetNotPendingResponseContent"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/InsufficientBalanceResponseContent"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/bets/{betId}/votes": {
+            "post": {
+                "description": "A player names the winner. The second vote settles the bet or makes it void.",
+                "operationId": "Vote",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoteRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "betId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vote 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VoteResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "409 Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/BetNotActiveResponseContent"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/AlreadyVotedResponseContent"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AlreadyVotedResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "Answer": {
+                "type": "string",
+                "description": "What the other side says to a friend request or a bet.",
+                "enum": [
+                    "accept",
+                    "reject"
+                ]
+            },
+            "AnswerBetRequestContent": {
+                "type": "object",
+                "description": "Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,\nso the API never takes the caller from the request body.",
+                "properties": {
+                    "answer": {
+                        "$ref": "#/components/schemas/Answer"
+                    }
+                },
+                "required": [
+                    "answer"
+                ]
+            },
+            "AnswerBetResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bet": {
+                        "$ref": "#/components/schemas/Bet"
+                    }
+                },
+                "required": [
+                    "bet"
+                ]
+            },
+            "Bet": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "wager": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "format": "int32"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/BetStatus"
+                    },
+                    "creator": {
+                        "$ref": "#/components/schemas/Bettor"
+                    },
+                    "opponent": {
+                        "$ref": "#/components/schemas/Bettor"
+                    },
+                    "myVote": {
+                        "type": "string",
+                        "description": "The caller's vote, if they voted."
+                    },
+                    "winnerId": {
+                        "type": "string",
+                        "description": "Set when the bet is settled."
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "resolvedAt": {
+                        "type": "string",
+                        "description": "Set when the bet becomes settled or void.",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "creator",
+                    "id",
+                    "opponent",
+                    "status",
+                    "title",
+                    "wager"
+                ]
+            },
+            "BetNotActiveResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "BetNotPendingResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "BetStatus": {
+                "type": "string",
+                "enum": [
+                    "pending",
+                    "rejected",
+                    "active",
+                    "settled",
+                    "void"
+                ]
+            },
+            "Bettor": {
+                "type": "object",
+                "description": "The public view of a bettor: id and display name only.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "displayName",
+                    "id"
+                ]
+            },
+            "CreateBetRequestContent": {
+                "type": "object",
+                "description": "Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,\nso the API never takes the caller from the request body.",
+                "properties": {
+                    "opponentId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "wager": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "opponentId",
+                    "title",
+                    "wager"
+                ]
+            },
+            "CreateBetResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bet": {
+                        "$ref": "#/components/schemas/Bet"
+                    }
+                },
+                "required": [
+                    "bet"
+                ]
+            },
+            "GetBetResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bet": {
+                        "$ref": "#/components/schemas/Bet"
+                    }
+                },
+                "required": [
+                    "bet"
+                ]
+            },
+            "InsufficientBalanceResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "ListMyBetsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Bet"
+                        }
+                    }
+                },
+                "required": [
+                    "bets"
+                ]
+            },
+            "NotFoundResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "NotFriendsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "UnknownErrorResponseContent": {
+                "type": "object",
+                "description": "Any failure the server did not expect. Every service can return it.",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "VoteRequestContent": {
+                "type": "object",
+                "description": "Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,\nso the API never takes the caller from the request body.",
+                "properties": {
+                    "winnerId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "winnerId"
+                ]
+            },
+            "VoteResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bet": {
+                        "$ref": "#/components/schemas/Bet"
+                    }
+                },
+                "required": [
+                    "bet"
+                ]
+            }
+        }
+    }
+}
