@@ -1,15 +1,16 @@
 // A stand-in for the real API while the backend services are being built.
 // It follows the Smithy rules: pending -> active or rejected; both vote;
 // same winner = settled, different winner = void with wagers back.
-// The page hash picks a demo state: #loading, #empty, #error or #long.
+// The demo bar picks a state: loading, empty, error or long.
 
-import { ApiError, type AmicaApi, type Bet, type Bettor, type CreateBetInput } from "../api/types";
+import { ApiError, type AmicaApi, type Bet, type Bettor, type BettorStats, type CreateBetInput, type MyStats } from "../api/types";
 
 export type DemoState = "normal" | "loading" | "empty" | "error" | "long";
 
-export function demoStateFromHash(hash: string): DemoState {
-  const name = hash.replace("#", "");
-  return name === "loading" || name === "empty" || name === "error" || name === "long" ? name : "normal";
+export const demoStates: DemoState[] = ["normal", "loading", "empty", "error", "long"];
+
+export function isDemoState(name: string | null): name is DemoState {
+  return demoStates.includes(name as DemoState);
 }
 
 const me: Bettor = { id: "b0000000-0000-4000-8000-000000000000", displayName: "Taras" };
@@ -21,6 +22,15 @@ const priya = person(3, "Priya");
 const marco = person(4, "Marco");
 const dev = person(5, "Dev");
 const sam = person(6, "Sam");
+
+const nora = person(9, "Nora");
+const omar = person(10, "Omar");
+/** People who exist in the demo but are not friends yet, found by exact email. */
+const directory: Record<string, Bettor> = {
+  "nora@example.com": nora,
+  "omar@example.com": omar,
+  "jake@example.com": jake,
+};
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
@@ -57,6 +67,37 @@ function longBets(): Bet[] {
   ];
 }
 
+const emptyStats: MyStats = {
+  profit: { tokensWon: 0, tokensLost: 0, net: 0 },
+  volume: { tokensWagered: 0, tokensHeld: 0 },
+  record: { wins: 0, losses: 0, voids: 0 },
+  headToHead: [],
+  chanceBetterThanCoinFlip: 0.5,
+  streaks: { longestWin: 0, longestLoss: 0 },
+  maxDrawdown: 0,
+};
+
+function sampleStats([a, b, c, d]: Bettor[]): MyStats {
+  return {
+    profit: { tokensWon: 145, tokensLost: 98, net: 47 },
+    volume: { tokensWagered: 331, tokensHeld: 40 },
+    record: { wins: 12, losses: 9, voids: 2, winRate: 12 / 21, cleanRate: 21 / 23 },
+    headToHead: [
+      { friend: a, wins: 5, losses: 2, voids: 1 },
+      { friend: b, wins: 2, losses: 4, voids: 0 },
+      { friend: c, wins: 3, losses: 1, voids: 1 },
+      { friend: d, wins: 2, losses: 2, voids: 0 },
+    ],
+    nemesis: b,
+    bestMatchup: a,
+    winRateLowerBound: 0.37,
+    chanceBetterThanCoinFlip: 0.74,
+    effectiveFriends: 3.6,
+    streaks: { current: { result: "win", length: 3 }, longestWin: 5, longestLoss: 3 },
+    maxDrawdown: 34,
+  };
+}
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const never = () => new Promise<never>(() => {});
 
@@ -65,6 +106,8 @@ export function createDemoApi(state: DemoState): AmicaApi {
   const friends = state === "long" ? [person(7, "Bartholomew Alessandro Fitzgerald-Montgomery III"), person(8, "Anna-Sofia Kowalczyk-Lindqvist"), jake, luca, priya, marco] : [jake, luca, priya, marco, dev, sam];
   let bets: Bet[] = state === "empty" ? [] : state === "long" ? longBets() : sampleBets();
   let failNextList = state === "error";
+  let requests: Bettor[] = state === "empty" ? [] : [nora];
+  let friendList = friends;
 
   const find = (id: string) => {
     const bet = bets.find((b) => b.id === id);
@@ -85,7 +128,66 @@ export function createDemoApi(state: DemoState): AmicaApi {
     async listFriends() {
       if (state === "loading") return never();
       await wait(450);
-      return friends;
+      return friendList;
+    },
+
+    async register(_email, displayName) {
+      await wait(500);
+      return { id: me.id, displayName };
+    },
+
+    async login(email, password) {
+      await wait(500);
+      if (password.length < 8 || !email.includes("@")) throw new ApiError("Unauthorized", "Wrong email or password.");
+    },
+
+    async logout() {
+      await wait(200);
+    },
+
+    async getMyStats() {
+      if (state === "loading") return never();
+      await wait(500);
+      return state === "empty" ? emptyStats : sampleStats([jake, luca, priya, marco]);
+    },
+
+    async getBettorStats(bettorId) {
+      if (state === "loading") return never();
+      await wait(400);
+      const stats: Record<string, BettorStats> = { [jake.id]: { played: 14, won: 7, cleanRate: 0.92 }, [luca.id]: { played: 20, won: 11, cleanRate: 0.85 } };
+      return stats[bettorId] ?? { played: 6, won: 3, cleanRate: 1 };
+    },
+
+    async searchBettor(email) {
+      await wait(400);
+      const found = directory[email.trim().toLowerCase()];
+      if (!found) throw new ApiError("NotFound", "No bettor with that email.");
+      return found;
+    },
+
+    async sendFriendRequest(receiverId) {
+      await wait(400);
+      if (!Object.values(directory).some((b) => b.id === receiverId)) throw new ApiError("NotFound", "No bettor with that email.");
+    },
+
+    async listFriendRequests() {
+      if (state === "loading") return never();
+      await wait(450);
+      return requests;
+    },
+
+    async answerFriendRequest(senderId, answer) {
+      await wait(400);
+      const sender = requests.find((r) => r.id === senderId);
+      if (!sender) throw new ApiError("NotFound", "This request no longer exists.");
+      requests = requests.filter((r) => r.id !== senderId);
+      if (answer === "accept") friendList = [...friendList, sender];
+    },
+
+    async getBet(betId) {
+      if (state === "loading") return never();
+      await wait(400);
+      return { ...find(betId) };
     },
 
     async listMyBets() {
@@ -100,7 +202,7 @@ export function createDemoApi(state: DemoState): AmicaApi {
 
     async createBet(input: CreateBetInput) {
       await wait(500);
-      const opponent = friends.find((f) => f.id === input.opponentId);
+      const opponent = friendList.find((f) => f.id === input.opponentId);
       if (!opponent) throw new ApiError("NotFriends", "You can only bet with friends.");
       if (input.wager > balance) throw new ApiError("InsufficientBalance", `You have ${balance} tokens.`);
       const bet: Bet = { id: String(Date.now()), ...input, status: "pending", creator: me, opponent, createdAt: new Date().toISOString() };

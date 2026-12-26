@@ -51,6 +51,8 @@
 .who-time { flex: none; color: var(--ink-muted); margin-left: -6px; }
 .sides { margin: calc(var(--space-2xs) * -1) 0 0; font: var(--text-label); color: var(--ink); font-weight: 600; }
 .bet-title { margin: 0; font: var(--text-title); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.bet-title a { color: inherit; text-decoration: none; }
+.bet-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bet-desc { margin: calc(var(--space-2xs) * -1) 0 0; color: var(--ink-muted); font-size: 0.90625rem; overflow-wrap: anywhere; }
 .bet-desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .meta { flex-wrap: wrap; font: var(--text-label); color: var(--ink-muted); }
@@ -147,3 +149,8 @@ textarea::placeholder { color: var(--ink-muted); font-weight: 500; }
 }
 .toast.show { transform: translate(-50%, 0); }
 .toast:empty { visibility: hidden; }
+
+/* A content screen inside the shell (Friends, Stats, You, a bet). */
+.screen { display: grid; gap: var(--space-md); padding: var(--space-xs) var(--space-md) var(--space-lg); }
+.screen-title { margin: 0; font: var(--text-display); letter-spacing: -0.02em; }
+.section-title { margin: var(--space-xs) 0 0; font: var(--text-headline); letter-spacing: -0.01em; }

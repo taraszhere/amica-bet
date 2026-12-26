@@ -1,38 +1,18 @@
-// Shapes from the Smithy models (smithy/src/main/smithy/amicabet).
-// Phase 5 replaces this file with types generated from the OpenAPI files.
+// The shapes the screens use. They all come from the types generated from the
+// Smithy models (src/api/generated), so a model change shows up as a type error.
+
+import type { components as BetApi } from "./generated/BetService";
+import type { components as StatsApi } from "./generated/StatsService";
 
 export type BettorId = string;
 export type BetId = string;
-export type BetStatus = "pending" | "rejected" | "active" | "settled" | "void";
-export type Answer = "accept" | "reject";
-
-export interface Bettor {
-  id: BettorId;
-  displayName: string;
-}
-
-export interface Bet {
-  id: BetId;
-  title: string;
-  description?: string;
-  wager: number;
-  status: BetStatus;
-  creator: Bettor;
-  opponent: Bettor;
-  /** The caller's vote, if they voted. */
-  myVote?: BettorId;
-  /** Set when the bet is settled. */
-  winnerId?: BettorId;
-  createdAt: string;
-  resolvedAt?: string;
-}
-
-export interface CreateBetInput {
-  opponentId: BettorId;
-  title: string;
-  description?: string;
-  wager: number;
-}
+export type Bettor = BetApi["schemas"]["Bettor"];
+export type Bet = BetApi["schemas"]["Bet"];
+export type BetStatus = BetApi["schemas"]["BetStatus"];
+export type Answer = BetApi["schemas"]["Answer"];
+export type CreateBetInput = BetApi["schemas"]["CreateBetRequestContent"];
+export type BettorStats = StatsApi["schemas"]["BettorStats"];
+export type MyStats = StatsApi["schemas"]["MyStats"];
 
 /** Errors the API can return, by their Smithy name. */
 export type ApiErrorName =
@@ -42,6 +22,8 @@ export type ApiErrorName =
   | "BetNotPending"
   | "BetNotActive"
   | "AlreadyVoted"
+  | "EmailTaken"
+  | "Unauthorized"
   | "UnknownError";
 
 export class ApiError extends Error {
@@ -50,11 +32,31 @@ export class ApiError extends Error {
   }
 }
 
+/** Everything the screens can ask the backend. One method per Smithy operation they use. */
 export interface AmicaApi {
+  /** The signed-in bettor's id, known after getMyBalance() resolves. */
   me(): BettorId;
+
+  // AuthService
+  register(email: string, displayName: string, password: string): Promise<Bettor>;
+  login(email: string, password: string): Promise<void>;
+  logout(): Promise<void>;
+
+  // StatsService
   getMyBalance(): Promise<number>;
+  getMyStats(): Promise<MyStats>;
+  getBettorStats(bettorId: BettorId): Promise<BettorStats>;
+
+  // FriendService
+  searchBettor(email: string): Promise<Bettor>;
+  sendFriendRequest(receiverId: BettorId): Promise<void>;
+  listFriendRequests(): Promise<Bettor[]>;
+  answerFriendRequest(senderId: BettorId, answer: Answer): Promise<void>;
   listFriends(): Promise<Bettor[]>;
+
+  // BetService
   listMyBets(): Promise<Bet[]>;
+  getBet(betId: BetId): Promise<Bet>;
   createBet(input: CreateBetInput): Promise<Bet>;
   answerBet(betId: BetId, answer: Answer): Promise<Bet>;
   vote(betId: BetId, winnerId: BettorId): Promise<Bet>;

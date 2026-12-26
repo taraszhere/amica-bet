@@ -1,0 +1,365 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "FriendService",
+        "version": ""
+    },
+    "paths": {
+        "/bettors": {
+            "get": {
+                "description": "Finds a bettor by exact email. Returns id and display name only.",
+                "operationId": "SearchBettor",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 254,
+                            "minLength": 3
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SearchBettor 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchBettorResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/friend-requests": {
+            "get": {
+                "description": "My pending incoming requests.",
+                "operationId": "ListFriendRequests",
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListFriendRequests 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListFriendRequestsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "SendFriendRequest",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendFriendRequestRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "SendFriendRequest 201 response"
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/friend-requests/{senderId}": {
+            "put": {
+                "operationId": "AnswerFriendRequest",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnswerFriendRequestRequestContent"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "parameters": [
+                    {
+                        "name": "senderId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "AnswerFriendRequest 204 response"
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/friends": {
+            "get": {
+                "description": "My accepted friends.",
+                "operationId": "ListFriends",
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListFriends 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListFriendsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Answer": {
+                "type": "string",
+                "description": "What the other side says to a friend request or a bet.",
+                "enum": [
+                    "accept",
+                    "reject"
+                ]
+            },
+            "AnswerFriendRequestRequestContent": {
+                "type": "object",
+                "description": "Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,\nso the API never takes the caller from the request body.",
+                "properties": {
+                    "answer": {
+                        "$ref": "#/components/schemas/Answer"
+                    }
+                },
+                "required": [
+                    "answer"
+                ]
+            },
+            "Bettor": {
+                "type": "object",
+                "description": "The public view of a bettor: id and display name only.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "displayName",
+                    "id"
+                ]
+            },
+            "ListFriendRequestsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "senders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Bettor"
+                        }
+                    }
+                },
+                "required": [
+                    "senders"
+                ]
+            },
+            "ListFriendsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "friends": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Bettor"
+                        }
+                    }
+                },
+                "required": [
+                    "friends"
+                ]
+            },
+            "NotFoundResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "SearchBettorResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bettor": {
+                        "$ref": "#/components/schemas/Bettor"
+                    }
+                },
+                "required": [
+                    "bettor"
+                ]
+            },
+            "SendFriendRequestRequestContent": {
+                "type": "object",
+                "description": "Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,\nso the API never takes the caller from the request body.",
+                "properties": {
+                    "receiverId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "receiverId"
+                ]
+            },
+            "UnknownErrorResponseContent": {
+                "type": "object",
+                "description": "Any failure the server did not expect. Every service can return it.",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            }
+        }
+    }
+}

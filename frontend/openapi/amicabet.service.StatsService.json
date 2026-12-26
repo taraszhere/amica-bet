@@ -1,0 +1,475 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "StatsService",
+        "version": "",
+        "description": "Rates are numbers from 0 to 1. A rate is missing when it has no bets to count."
+    },
+    "paths": {
+        "/bettors/{bettorId}/stats": {
+            "get": {
+                "description": "A friend's stats. Only friends of that bettor can see them.",
+                "operationId": "GetBettorStats",
+                "parameters": [
+                    {
+                        "name": "bettorId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetBettorStats 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetBettorStatsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "NotFriends 403 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFriendsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/balance": {
+            "get": {
+                "description": "The caller's balance, shown in the top right corner of every page.",
+                "operationId": "GetMyBalance",
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetMyBalance 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetMyBalanceResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/stats": {
+            "get": {
+                "description": "The caller's own stats, with more detail than friends can see.",
+                "operationId": "GetMyStats",
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "GetMyStats 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetMyStatsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Bettor": {
+                "type": "object",
+                "description": "The public view of a bettor: id and display name only.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "displayName",
+                    "id"
+                ]
+            },
+            "BettorStats": {
+                "type": "object",
+                "description": "What friends see.",
+                "properties": {
+                    "played": {
+                        "type": "integer",
+                        "description": "Settled and void bets.",
+                        "format": "int32"
+                    },
+                    "won": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "cleanRate": {
+                        "type": "number",
+                        "description": "Settled bets divided by settled and void bets.",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "played",
+                    "won"
+                ]
+            },
+            "GetBettorStatsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "stats": {
+                        "$ref": "#/components/schemas/BettorStats"
+                    }
+                },
+                "required": [
+                    "stats"
+                ]
+            },
+            "GetMyBalanceResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bettorId": {
+                        "type": "string"
+                    },
+                    "balance": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "balance",
+                    "bettorId"
+                ]
+            },
+            "GetMyStatsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "stats": {
+                        "$ref": "#/components/schemas/MyStats"
+                    }
+                },
+                "required": [
+                    "stats"
+                ]
+            },
+            "HeadToHead": {
+                "type": "object",
+                "properties": {
+                    "friend": {
+                        "$ref": "#/components/schemas/Bettor"
+                    },
+                    "wins": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "losses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "voids": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "friend",
+                    "losses",
+                    "voids",
+                    "wins"
+                ]
+            },
+            "MyStats": {
+                "type": "object",
+                "properties": {
+                    "profit": {
+                        "$ref": "#/components/schemas/Profit"
+                    },
+                    "volume": {
+                        "$ref": "#/components/schemas/Volume"
+                    },
+                    "record": {
+                        "$ref": "#/components/schemas/Record"
+                    },
+                    "headToHead": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HeadToHead"
+                        },
+                        "description": "One row for each friend the caller has a settled or void bet with."
+                    },
+                    "nemesis": {
+                        "$ref": "#/components/schemas/Bettor"
+                    },
+                    "bestMatchup": {
+                        "$ref": "#/components/schemas/Bettor"
+                    },
+                    "winRateLowerBound": {
+                        "type": "number",
+                        "description": "Wilson score lower bound of the win rate, at 95% confidence:\n\"you win at least this share of your bets\".",
+                        "format": "double"
+                    },
+                    "chanceBetterThanCoinFlip": {
+                        "type": "number",
+                        "description": "The chance that the caller's true win rate is above 50%, from a Beta(1, 1) prior.\nIt is 0.5 with no decided bets.",
+                        "format": "double"
+                    },
+                    "effectiveFriends": {
+                        "type": "number",
+                        "description": "Effective number of friends the caller bets with (inverse Simpson index).",
+                        "format": "double"
+                    },
+                    "streaks": {
+                        "$ref": "#/components/schemas/Streaks"
+                    },
+                    "maxDrawdown": {
+                        "type": "integer",
+                        "description": "The largest drop in tokens from a peak balance to a later low,\nreplaying results in resolvedAt order from the 100 start tokens.",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "chanceBetterThanCoinFlip",
+                    "headToHead",
+                    "maxDrawdown",
+                    "profit",
+                    "record",
+                    "streaks",
+                    "volume"
+                ]
+            },
+            "NotFoundResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "NotFriendsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "Profit": {
+                "type": "object",
+                "properties": {
+                    "tokensWon": {
+                        "type": "integer",
+                        "description": "Sum of the wagers of bets won.",
+                        "format": "int32"
+                    },
+                    "tokensLost": {
+                        "type": "integer",
+                        "description": "Sum of the wagers of bets lost.",
+                        "format": "int32"
+                    },
+                    "net": {
+                        "type": "integer",
+                        "description": "tokensWon minus tokensLost.",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "net",
+                    "tokensLost",
+                    "tokensWon"
+                ]
+            },
+            "Record": {
+                "type": "object",
+                "properties": {
+                    "wins": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "losses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "voids": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "winRate": {
+                        "type": "number",
+                        "description": "wins / (wins + losses)",
+                        "format": "double"
+                    },
+                    "cleanRate": {
+                        "type": "number",
+                        "description": "(wins + losses) / (wins + losses + voids)",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "losses",
+                    "voids",
+                    "wins"
+                ]
+            },
+            "Streak": {
+                "type": "object",
+                "properties": {
+                    "result": {
+                        "$ref": "#/components/schemas/StreakResult"
+                    },
+                    "length": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "length",
+                    "result"
+                ]
+            },
+            "StreakResult": {
+                "type": "string",
+                "enum": [
+                    "win",
+                    "loss"
+                ]
+            },
+            "Streaks": {
+                "type": "object",
+                "description": "Streaks count settled bets in resolvedAt order. Void bets are skipped.",
+                "properties": {
+                    "current": {
+                        "$ref": "#/components/schemas/Streak"
+                    },
+                    "longestWin": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "longestLoss": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "longestLoss",
+                    "longestWin"
+                ]
+            },
+            "UnknownErrorResponseContent": {
+                "type": "object",
+                "description": "Any failure the server did not expect. Every service can return it.",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "Volume": {
+                "type": "object",
+                "properties": {
+                    "tokensWagered": {
+                        "type": "integer",
+                        "description": "Sum of the wagers of active, settled and void bets.",
+                        "format": "int32"
+                    },
+                    "tokensHeld": {
+                        "type": "integer",
+                        "description": "Sum of the wagers of active bets.",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "tokensHeld",
+                    "tokensWagered"
+                ]
+            }
+        }
+    }
+}
