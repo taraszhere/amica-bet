@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Bet, BettorId } from "../api/types";
-import { otherSide, stageOf, statusLine, timeAgo } from "../bets";
+import { firstName, otherSide, sidesLine, stageOf, statusLine, timeAgo } from "../bets";
 import { Avatar } from "./Avatar";
 
 interface Props {
@@ -24,10 +24,12 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
       aria-busy={busy}>
       <header className="row who">
         <Avatar bettor={friend} size={34} />
-        <span className="who-text"><b>{friend.displayName}</b><span> · {timeAgo(bet.createdAt)}</span></span>
+        <b className="who-name">{friend.displayName}</b>
+        <span className="who-time">· {timeAgo(bet.createdAt)}</span>
       </header>
 
       <h3 className="bet-title">{bet.title}</h3>
+      {bet.status !== "pending" && bet.status !== "rejected" && <p className="sides">{sidesLine(bet, me)}</p>}
 
       {bet.description && (
         <div>
@@ -42,7 +44,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
 
       <div className="row meta">
         <span className="pool num">{bet.wager} each · pool {bet.wager * 2}</span>
-        <span className="status"><span className="dot" aria-hidden="true" />{statusLine(bet, me)}</span>
+        <span className="status"><span className="dot" aria-hidden="true" /><span className="truncate">{statusLine(bet, me)}</span></span>
       </div>
 
       {stage === "answer" && (
@@ -60,7 +62,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
             {busy ? <span className="spinner" aria-label="Working" /> : "I won"}
           </button>
           <button className="btn secondary" disabled={busy} onClick={() => onVote(bet, friend.id)}>
-            <span className="truncate">{friend.displayName} won</span>
+            <span className="truncate">{firstName(friend)} won</span>
           </button>
         </div>
       )}

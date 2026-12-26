@@ -28,8 +28,19 @@ export function tabOf(stage: Stage): Tab {
   return "done";
 }
 
+/** First word of a display name, for short lines like "Jake won". */
+export function firstName(bettor: Bettor): string {
+  return bettor.displayName.trim().split(/\s+/)[0];
+}
+
+/** Who backs the title. The creator says it happens; the opponent says it doesn't. */
+export function sidesLine(bet: Bet, me: BettorId): string {
+  const name = firstName(otherSide(bet, me));
+  return bet.creator.id === me ? `You say yes · ${name} says no` : `${name} says yes · you say no`;
+}
+
 export function statusLine(bet: Bet, me: BettorId): string {
-  const name = otherSide(bet, me).displayName;
+  const name = firstName(otherSide(bet, me));
   switch (stageOf(bet, me)) {
     case "answer": return `${name} challenged you`;
     case "sent": return `Waiting for ${name} to accept`;

@@ -47,9 +47,9 @@
 
 /* Bet card */
 .who { font: var(--text-label); font-size: 0.875rem; gap: 10px; }
-.who-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who-text b { font-weight: 700; }
-.who-text span { color: var(--ink-muted); }
+.who-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-time { flex: none; color: var(--ink-muted); margin-left: -6px; }
+.sides { margin: calc(var(--space-2xs) * -1) 0 0; font: var(--text-label); color: var(--ink); font-weight: 600; }
 .bet-title { margin: 0; font: var(--text-title); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .bet-desc { margin: calc(var(--space-2xs) * -1) 0 0; color: var(--ink-muted); font-size: 0.90625rem; overflow-wrap: anywhere; }
 .bet-desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -58,7 +58,7 @@
   padding: 5px 10px; border-radius: var(--radius-pill); background: var(--mist);
   color: var(--ink); font-weight: 600;
 }
-.status { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.status { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--periwinkle); flex: none; }
 .stage-answer .dot { background: var(--coral); }
 .stage-answer .status { color: var(--coral-deep); font-weight: 600; }

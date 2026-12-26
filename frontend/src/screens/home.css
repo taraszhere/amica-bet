@@ -75,7 +75,8 @@
 .bottombar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
   display: flex; justify-content: space-around; align-items: center;
-  padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  /* The bar spans the screen; its items stay in the content column. */
+  padding: var(--space-xs) max(var(--space-xs), calc((100vw - var(--content-max)) / 2)) calc(var(--space-xs) + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
 }
