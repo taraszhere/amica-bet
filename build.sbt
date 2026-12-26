@@ -65,10 +65,21 @@ lazy val service = module("service")
     ),
   )
 
+lazy val publishTestImage =
+  taskKey[Unit]("Publishes the service image to the local Docker daemon as `latest`")
+
 lazy val integrationTest = module("integration-test")
   .dependsOn(service)
   .settings(
-    Test / test := (Test / test).dependsOn(service / Docker / publishLocal).value,
+    publishTestImage := {
+      val stateValue = state.value
+      val withLatest = Project.extract(stateValue).appendWithoutSession(
+        Seq(service / Docker / version := "latest"),
+        stateValue,
+      )
+      Project.extract(withLatest).runTask(service / Docker / publishLocal, withLatest)
+    },
+    Test / test := (Test / test).dependsOn(publishTestImage).value,
     libraryDependencies ++= Seq(
       Dependency.skunk,
       Dependency.flywayCore,
