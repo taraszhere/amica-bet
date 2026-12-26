@@ -3,3 +3,5 @@ addSbtPlugin("org.scalameta"                % "sbt-scalafmt"              % "2.6
 addSbtPlugin("ch.epfl.scala"                % "sbt-scalafix"              % "0.14.6")
 addSbtPlugin("com.github.cb372"             % "sbt-explicit-dependencies" % "0.3.1")
 addSbtPlugin("com.disneystreaming.smithy4s" % "smithy4s-sbt-codegen"      % "0.19.14")
+addSbtPlugin("com.github.sbt"               % "sbt-native-packager"       % "1.11.1")
+addSbtPlugin("com.github.sbt"               % "sbt-dynver"                % "5.1.1")

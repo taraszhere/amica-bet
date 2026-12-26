@@ -1,7 +1,8 @@
-package amicabet
+package ai.amicabet.suite
 
 import java.util.UUID
 
+import ai.amicabet.SharedResources
 import cats.effect.IO
 import cats.effect.Resource
 import skunk.*
@@ -13,18 +14,19 @@ import weaver.IOSuite
 /** Checks that the Flyway migrations created each table: insert one row, read it back. */
 class FlywaySuite(global: GlobalRead) extends IOSuite:
 
-  type Res = SkunkClient
+  type Res = Resource[IO, Session[IO]]
 
-  def sharedResource: Resource[IO, SkunkClient] = global.getOrFailR[SkunkClient]()
+  def sharedResource: Resource[IO, Resource[IO, Session[IO]]] =
+    global.getOrFailR[SharedResources]().map(_.session)
 
-  test("bettor: insert one row and read it back") { client =>
+  test("bettor: insert one row and read it back") { session =>
     val select = sql"""
       SELECT email, display_name, password_hash, balance
       FROM bettor
       WHERE id = $uuid
     """.query(text *: text *: text *: int4)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         id  <- insertBettor(s)
         row <- s.unique(select)(id)
@@ -32,14 +34,14 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
-  test("bet: insert one row and read it back") { client =>
+  test("bet: insert one row and read it back") { session =>
     val select = sql"""
       SELECT title, description, wager, status, resolved_at
       FROM bet
       WHERE id = $uuid
     """.query(text *: text.opt *: int4 *: text *: timestamptz.opt)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         id  <- insertBet(s)
         row <- s.unique(select)(id)
@@ -47,7 +49,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
-  test("friend_request: insert one row and read it back") { client =>
+  test("friend_request: insert one row and read it back") { session =>
     val insert = sql"""
       INSERT INTO friend_request (sender_id, receiver_id, status)
       VALUES ($uuid, $uuid, 'pending')
@@ -59,7 +61,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
       WHERE sender_id = $uuid AND receiver_id = $uuid
     """.query(text)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         sender   <- insertBettor(s)
         receiver <- insertBettor(s)
@@ -69,7 +71,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
-  test("creator: insert one row and read it back") { client =>
+  test("creator: insert one row and read it back") { session =>
     val insert = sql"""
       INSERT INTO creator (bettor_id, bet_id)
       VALUES ($uuid, $uuid)
@@ -81,7 +83,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
       WHERE bet_id = $uuid
     """.query(uuid)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         bettor <- insertBettor(s)
         bet    <- insertBet(s)
@@ -91,7 +93,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
-  test("opponent: insert one row and read it back") { client =>
+  test("opponent: insert one row and read it back") { session =>
     val insert = sql"""
       INSERT INTO opponent (bettor_id, bet_id)
       VALUES ($uuid, $uuid)
@@ -103,7 +105,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
       WHERE bet_id = $uuid
     """.query(uuid)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         bettor <- insertBettor(s)
         bet    <- insertBet(s)
@@ -113,7 +115,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
-  test("vote: insert one row and read it back") { client =>
+  test("vote: insert one row and read it back") { session =>
     val insert = sql"""
       INSERT INTO vote (bettor_id, bet_id, chosen_winner_id)
       VALUES ($uuid, $uuid, $uuid)
@@ -125,7 +127,7 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
       WHERE bettor_id = $uuid AND bet_id = $uuid
     """.query(uuid)
 
-    client.session.use { s =>
+    session.use { s =>
       for
         voter  <- insertBettor(s)
         winner <- insertBettor(s)

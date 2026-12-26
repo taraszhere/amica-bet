@@ -1,15 +1,15 @@
 $version: "2"
 
-namespace amicabet.api
+namespace amicabet.service
 
 use alloy#simpleRestJson
-use amicabet.api.common#Bettor
-use amicabet.api.common#DisplayName
-use amicabet.api.common#Email
-use amicabet.api.common#EmailTaken
-use amicabet.api.common#Password
-use amicabet.api.common#Unauthorized
-use amicabet.api.common#UnknownError
+use amicabet.common#Bettor
+use amicabet.common#DisplayName
+use amicabet.common#Email
+use amicabet.common#EmailTaken
+use amicabet.common#Password
+use amicabet.common#Unauthorized
+use amicabet.common#UnknownError
 
 /// Public routes: KrakenD lets these through without a JWT.
 @simpleRestJson
