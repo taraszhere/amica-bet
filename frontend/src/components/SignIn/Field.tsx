@@ -17,7 +17,7 @@ export function Field({ id, label, hint, error, inputRef, trailing, ...input }: 
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className={trailing ? "input-wrap has-trailing" : "input-wrap"}>
-        <input id={id} ref={inputRef} aria-invalid={error ? true : undefined}
+        <input id={id} name={id} ref={inputRef} aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined} {...input} />
         {trailing}
       </div>

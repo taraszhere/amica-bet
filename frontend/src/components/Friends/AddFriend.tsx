@@ -62,12 +62,12 @@ export function AddFriend({ friends, inputRef }: Props) {
       <form className="add-form" onSubmit={find} noValidate>
         <label htmlFor="friend-email" className="field-label">Their email</label>
         <div className="add-row">
-          <input ref={inputRef} id="friend-email" className="field" type="email" inputMode="email"
+          <input ref={inputRef} id="friend-email" name="email" className="field" type="email" inputMode="email"
             autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="name@example.com"
             value={email} onChange={(e) => edit(e.target.value)}
             aria-describedby="add-result" aria-invalid={search.step === "missing" || undefined} />
           <button className="btn primary find" type="submit" disabled={!email.trim() || search.step === "searching"}>
-            {search.step === "searching" ? <span className="spinner" aria-label="Searching" /> : "Find"}
+            {search.step === "searching" ? <span className="spinner" aria-label="Searching…" /> : "Find"}
           </button>
         </div>
       </form>

@@ -93,6 +93,7 @@ export function Home() {
 
   return (
     <div className="home">
+      <h1 className="visually-hidden">Your bets</h1>
       <div className="friend-row" ref={friendRow} role="toolbar" aria-label="Filter by friend">
         {load === "loading" && Array.from({ length: 5 }, (_, i) => <FriendSkeleton key={i} />)}
         {load !== "loading" && (

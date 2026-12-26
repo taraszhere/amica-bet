@@ -68,15 +68,16 @@ export function AppShell({ api, route, children }: Props) {
   return (
     <ShellContext.Provider value={shell}>
       <div className="shell">
+        <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
         <header className="topbar">
-          <a className="brand" href={href({ name: "bets" })}><LogoMark />AmicaBet</a>
+          <a className="brand" href={href({ name: "bets" })} translate="no"><LogoMark />AmicaBet</a>
           <div className="balance" aria-label={balance === null ? "Loading balance" : `Balance ${balance} tokens`}>
             {balance === null ? <span className="sk sk-on-ink" style={{ width: 34, height: 14 }} /> : <span className="num">{balance.toLocaleString("en-US")}</span>}
             <small>tokens</small>
           </div>
         </header>
 
-        {children}
+        <div id="main" tabIndex={-1}>{children}</div>
 
         <nav className="bottombar" aria-label="Main">
           {tab("bets", "Bets", <HomeIcon />)}

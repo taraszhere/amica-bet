@@ -88,7 +88,7 @@ export function NewBetSheet({ open, friends, friendsLoading, balance, startWith,
           <>
             <h2 id="sheet-title" className="sheet-title truncate">What's the bet with {friend?.displayName}?</h2>
             <label htmlFor="bet-title" className="hint">Say it so you both agree who wins.</label>
-            <textarea id="bet-title" rows={3} maxLength={100} value={title} placeholder="e.g. I beat you at 5-a-side on Thursday"
+            <textarea id="bet-title" name="title" autoComplete="off" rows={3} maxLength={100} value={title} placeholder="e.g. I beat you at 5-a-side on Thursday…"
               onChange={(e) => setTitle(e.target.value)} />
             <div className="row hint-row"><span className="hint num">{title.length}/100</span></div>
             <div className="chips">
@@ -116,7 +116,7 @@ export function NewBetSheet({ open, friends, friendsLoading, balance, startWith,
             ? <button className="btn secondary" onClick={onClose}>Cancel</button>
             : <button className="btn secondary" onClick={() => { setStep(step - 1); setError(""); }}>Back</button>}
           <button className="btn primary" onClick={next} disabled={sending || (step === 0 && !friendId) || (step === 1 && !title.trim())}>
-            {sending ? <span className="spinner" aria-label="Sending" /> : step === 2 ? <span className="truncate">Send to {friend?.displayName}</span> : "Next"}
+            {sending ? <span className="spinner" aria-label="Sending…" /> : step === 2 ? <span className="truncate">Send to {friend?.displayName}</span> : "Next"}
           </button>
         </div>
       </div>

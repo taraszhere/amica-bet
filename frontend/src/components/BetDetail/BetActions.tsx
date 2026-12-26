@@ -24,7 +24,7 @@ export function BetActions({ bet, me, busy, onAnswer, onVote }: Props) {
         <p className="bd-ask">{firstName(friend)} wants to bet you <b className="num">{tokens(bet.wager)}</b>.</p>
         <div className="row actions">
           <button className="btn primary" disabled={busy} onClick={() => onAnswer("accept")}>
-            {busy ? <span className="spinner" aria-label="Working" /> : <span className="num">Accept {tokens(bet.wager)}</span>}
+            {busy ? <span className="spinner" aria-label="Working…" /> : <span className="num">Accept {tokens(bet.wager)}</span>}
           </button>
           <button className="btn secondary" disabled={busy} onClick={() => onAnswer("reject")}>Pass</button>
         </div>

@@ -34,7 +34,8 @@
   border: 1px solid transparent; border-radius: var(--radius-md); background: var(--mist);
   transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
-.input-wrap input:focus { background: var(--card); border-color: var(--periwinkle); outline: none; box-shadow: 0 0 0 3px var(--periwinkle-wash); }
+.input-wrap input:focus { background: var(--card); border-color: var(--periwinkle); }
+.input-wrap input:focus-visible { outline: 2.5px solid var(--periwinkle); outline-offset: 1px; }
 .input-wrap input[aria-invalid="true"] { border-color: var(--coral-deep); }
 .input-wrap.has-trailing input { padding-right: calc(var(--tap) + var(--space-2xs)); }
 .reveal {

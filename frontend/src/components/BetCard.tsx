@@ -51,7 +51,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
       {stage === "answer" && (
         <div className="row actions">
           <button className="btn primary" disabled={busy} onClick={() => onAnswer(bet, "accept")}>
-            {busy ? <span className="spinner" aria-label="Working" /> : <>Accept <span className="num">{bet.wager}</span></>}
+            {busy ? <span className="spinner" aria-label="Working…" /> : <>Accept <span className="num">{bet.wager}</span></>}
           </button>
           <button className="btn secondary" disabled={busy} onClick={() => onAnswer(bet, "reject")}>Pass</button>
         </div>
@@ -73,7 +73,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
           <span className="vote-q">Vote <b>{pick === me ? "you" : firstName(friend)}</b> won? You can't change it later.</span>
           <div className="row actions">
             <button className="btn primary" disabled={busy} onClick={() => onVote(bet, pick)}>
-              {busy ? <span className="spinner" aria-label="Sending vote" /> : "Confirm vote"}
+              {busy ? <span className="spinner" aria-label="Sending vote…" /> : "Confirm vote"}
             </button>
             <button className="btn secondary" disabled={busy} onClick={() => setPick(null)}>Cancel</button>
           </div>

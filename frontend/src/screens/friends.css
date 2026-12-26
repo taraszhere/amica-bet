@@ -55,7 +55,7 @@
   transition: border-color var(--dur-fast);
 }
 .field::placeholder { color: var(--ink-muted); }
-.field:focus { outline: none; border-color: var(--periwinkle); }
+.field:focus-visible { outline: 2.5px solid var(--periwinkle); outline-offset: 1px; }
 .field:focus-visible { outline: 2.5px solid var(--periwinkle); outline-offset: 2px; }
 .field[aria-invalid="true"] { border-color: var(--coral-deep); }
 .add-row .find { flex: none; min-width: 88px; }
