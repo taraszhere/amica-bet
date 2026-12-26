@@ -5,7 +5,6 @@ import ai.amicabet.container.ServiceContainer
 import amicabet.service.AuthService
 import cats.effect.IO
 import cats.effect.Resource
-import org.flywaydb.core.Flyway
 import org.http4s.Uri
 import org.http4s.ember.client.EmberClientBuilder
 import org.testcontainers.containers.Network
@@ -35,7 +34,7 @@ object SharedResources extends GlobalResource:
   def sharedResources(global: GlobalWrite): Resource[IO, Unit] =
     for
       network <- Resource.fromAutoCloseable(IO(Network.newNetwork()))
-      (jbcUrl, host, username, password, mappedPort, databaseName) <-
+      (_, host, username, password, mappedPort, databaseName) <-
         PgContainer.makeR(network).map: pgContainer =>
           (
             pgContainer.jdbcUrl,
@@ -45,7 +44,6 @@ object SharedResources extends GlobalResource:
             pgContainer.mappedPort(5432),
             pgContainer.databaseName,
           )
-      _       <- Resource.eval(migrate(jbcUrl, username, password))
       session <- skunkSessionPool(host, username, password, mappedPort, databaseName)
       service <- ServiceContainer.make(network, databaseName, username, password, ServicePort)
 
@@ -62,16 +60,6 @@ object SharedResources extends GlobalResource:
     yield ()
 
   private val ServicePort = 8080
-
-  /** Runs the same migration files the service uses (classpath:db/migration). */
-  private def migrate(jdbcUrl: String, username: String, password: String): IO[Unit] =
-    IO.blocking {
-      Flyway
-        .configure()
-        .dataSource(jdbcUrl, username, password)
-        .load()
-        .migrate()
-    }.void
 
   private def skunkSessionPool(
       host: String,
