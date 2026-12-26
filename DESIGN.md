@@ -255,10 +255,12 @@ border.
 - `--shadow-sheet`: `0 -12px 40px -12px rgba(20,22,43,.25)`. Bottom
   sheets.
 
-Sticky bars use the page color at 88% with `backdrop-filter: blur(12px)`
-so cards stay visible as they scroll under. That is the only blur.
-*Why:* it keeps context while scrolling; blur anywhere else is
-decoration.
+The header and the status tabs are solid Mist. Only the bottom bar is
+translucent (white at 92% with `backdrop-filter: blur(12px)`), and that
+is the only blur.
+*Why:* cards scrolling under a translucent header showed through as a
+blurred smear (review round 2); at the bottom the blur keeps context
+without competing with the balance.
 
 ## Shapes
 
@@ -319,7 +321,7 @@ open, the shimmer stops, and the sheet appears without sliding.
 
 ### Header
 Wordmark (logo mark plus "AmicaBet", Headline at 21px, weight 800) on
-the left, balance pill on the right. Sticky, translucent mist.
+the left, balance pill on the right. Sticky, solid Mist.
 
 ### Balance pill
 Ink pill, white tabular number, "tokens" in 60% white. Always visible
@@ -350,7 +352,12 @@ status line with a colored dot; actions.
 
 Actions by state:
 - Challenge to you: primary "Accept 10", secondary "Pass".
-- Live: primary "I won", secondary "Marco won".
+- Live: "Who won?" with two equal secondary buttons, "I won" and
+  "Marco won". A tap opens an inline confirm row on a Periwinkle Wash
+  panel: "Vote Marco won? You can't change it later." with primary
+  "Confirm vote" and secondary "Cancel".
+  *Why:* a filled "I won" nudged self-serving votes, and a vote is
+  final, so one mis-tap must not send it (review round 2).
 - You voted: no buttons, status "You voted. Waiting on Marco".
 - Others: no buttons.
 
@@ -359,10 +366,12 @@ Actions by state:
   Hover: Ink at 90%. Pressed: scale 0.97. Disabled: 40% opacity, no
   pointer. Busy: label replaced by a small spinner, width kept.
 - **Secondary:** white, Line border, Ink text. Same sizes and states.
-- **New bet:** 52px periwinkle square with 18px radius and a plus icon,
+- **New bet:** 52px periwinkle square with 14px radius (`--radius-md`) and a plus icon,
   in the middle of the bottom bar, `--shadow-raised`. Label "New bet"
   for screen readers.
 - One primary button per card. *Why:* the next step is never in doubt.
+  The exception is the vote: its two answers are equal secondaries,
+  because a primary would suggest the right answer.
 
 ### Bottom bar
 Fixed, white at 92% with blur, Line top border. Bets, Friends, New bet,

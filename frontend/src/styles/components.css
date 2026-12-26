@@ -66,6 +66,10 @@
 .stage-won .status { color: var(--mint-deep); font-weight: 600; }
 .stage-lost .dot, .stage-void .dot, .stage-rejected .dot { background: var(--line); }
 .actions { gap: var(--space-xs); }
+.vote { display: grid; gap: var(--space-xs); }
+.vote-q { font: var(--text-label); color: var(--ink-muted); }
+.vote-q b { color: var(--ink); }
+.vote.confirm { padding: var(--space-sm); margin: 0 calc(var(--space-sm) * -1) calc(var(--space-sm) * -1); border-radius: var(--radius-md); background: var(--periwinkle-wash); }
 
 /* Skeleton */
 .sk {

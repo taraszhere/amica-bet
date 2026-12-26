@@ -187,7 +187,7 @@ export function Home({ api }: { api: AmicaApi }) {
       <nav className="bottombar" aria-label="Main">
         <button className="navitem" aria-current="page"><HomeIcon />Bets</button>
         <button className="navitem"><FriendsIcon />Friends</button>
-        <button className="newbet" aria-label="New bet" onClick={() => setSheetOpen(true)} disabled={load !== "ready"}><PlusIcon /></button>
+        <button className="newbet" aria-label="New bet" onClick={() => setSheetOpen(true)} disabled={friends.length === 0}><PlusIcon /></button>
         <button className="navitem"><StatsIcon />Stats</button>
         <button className="navitem"><Avatar bettor={{ id: me, displayName: "You" }} size={24} />You</button>
       </nav>

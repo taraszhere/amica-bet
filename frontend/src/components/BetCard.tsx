@@ -17,6 +17,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
   const friend = otherSide(bet, me);
   const stage = stageOf(bet, me);
   const [expanded, setExpanded] = useState(false);
+  const [pick, setPick] = useState<BettorId | null>(null);
   const longDescription = (bet.description?.length ?? 0) > 140;
 
   return (
@@ -56,14 +57,27 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
         </div>
       )}
 
-      {stage === "vote" && (
-        <div className="row actions">
-          <button className="btn primary" disabled={busy} onClick={() => onVote(bet, me)}>
-            {busy ? <span className="spinner" aria-label="Working" /> : "I won"}
-          </button>
-          <button className="btn secondary" disabled={busy} onClick={() => onVote(bet, friend.id)}>
-            <span className="truncate">{firstName(friend)} won</span>
-          </button>
+      {stage === "vote" && !pick && (
+        <div className="vote">
+          <span className="vote-q">Who won?</span>
+          <div className="row actions">
+            <button className="btn secondary" onClick={() => setPick(me)}>I won</button>
+            <button className="btn secondary" onClick={() => setPick(friend.id)}>
+              <span className="truncate">{firstName(friend)} won</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === "vote" && pick && (
+        <div className="vote confirm" role="group" aria-label="Confirm your vote">
+          <span className="vote-q">Vote <b>{pick === me ? "you" : firstName(friend)}</b> won? You can't change it later.</span>
+          <div className="row actions">
+            <button className="btn primary" disabled={busy} onClick={() => onVote(bet, pick)}>
+              {busy ? <span className="spinner" aria-label="Sending vote" /> : "Confirm vote"}
+            </button>
+            <button className="btn secondary" disabled={busy} onClick={() => setPick(null)}>Cancel</button>
+          </div>
         </div>
       )}
     </article>
