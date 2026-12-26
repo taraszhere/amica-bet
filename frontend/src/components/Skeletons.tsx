@@ -14,8 +14,8 @@ export function CardSkeleton() {
 export function FriendSkeleton() {
   return (
     <span className="friend" aria-hidden="true">
-      <span className="sk sk-circle" style={{ width: 58, height: 58 }} />
-      <span className="sk" style={{ width: 40, height: 10 }} />
+      <span className="sk sk-circle" style={{ width: 63, height: 63 }} />
+      <span className="sk" style={{ width: 44, height: 16 }} />
     </span>
   );
 }

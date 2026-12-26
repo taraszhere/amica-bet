@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, type AmicaApi, type Bet, type Bettor, type BettorId, type CreateBetInput } from "../api/types";
-import { emptyLine, otherSide, stageOf, tabOf, type Tab } from "../bets";
+import { emptyLine, needsMe, otherSide, stageOf, tabsOf, type Tab } from "../bets";
 import { Avatar } from "../components/Avatar";
 import { BetCard } from "../components/BetCard";
 import { FriendsIcon, HomeIcon, LogoMark, PlusIcon, RetryIcon, StatsIcon } from "../components/Icons";
@@ -104,9 +104,9 @@ export function Home({ api }: { api: AmicaApi }) {
     }
   }
 
-  const stageCount = (t: Tab) => bets.filter((b) => tabOf(stageOf(b, me)) === t).length;
-  const waitingOnMe = new Set(bets.filter((b) => stageOf(b, me) === "answer").map((b) => otherSide(b, me).id));
-  const visible = bets.filter((b) => tabOf(stageOf(b, me)) === tab && (!friendFilter || otherSide(b, me).id === friendFilter));
+  const stageCount = (t: Tab) => bets.filter((b) => tabsOf(stageOf(b, me)).includes(t)).length;
+  const waitingOnMe = new Set(bets.filter((b) => needsMe(stageOf(b, me))).map((b) => otherSide(b, me).id));
+  const visible = bets.filter((b) => tabsOf(stageOf(b, me)).includes(tab) && (!friendFilter || otherSide(b, me).id === friendFilter));
   const filterName = friends.find((f) => f.id === friendFilter)?.displayName;
 
   return (
@@ -147,7 +147,7 @@ export function Home({ api }: { api: AmicaApi }) {
         {tabs.map((t) => (
           <button key={t.id} role="tab" className="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
             {t.label}
-            {t.id === "move" && load === "ready" && stageCount("move") > 0 && <span className="badge num">{stageCount("move")}</span>}
+            {t.id === "move" && <span className={`badge num ${load === "ready" && stageCount("move") > 0 ? "" : "empty"}`}>{load === "ready" ? stageCount("move") : ""}</span>}
           </button>
         ))}
       </nav>
@@ -187,12 +187,12 @@ export function Home({ api }: { api: AmicaApi }) {
       <nav className="bottombar" aria-label="Main">
         <button className="navitem" aria-current="page"><HomeIcon />Bets</button>
         <button className="navitem"><FriendsIcon />Friends</button>
-        <button className="newbet" aria-label="New bet" onClick={() => setSheetOpen(true)} disabled={friends.length === 0}><PlusIcon /></button>
+        <button className="newbet" aria-label="New bet" onClick={() => setSheetOpen(true)} disabled={load !== "loading" && friends.length === 0}><PlusIcon /></button>
         <button className="navitem"><StatsIcon />Stats</button>
         <button className="navitem"><Avatar bettor={{ id: me, displayName: "You" }} size={24} />You</button>
       </nav>
 
-      <NewBetSheet open={sheetOpen} friends={friends} balance={balance ?? 0} startWith={friendFilter}
+      <NewBetSheet open={sheetOpen} friends={friends} friendsLoading={friends.length === 0 && load === "loading"} balance={balance ?? 0} startWith={friendFilter}
         onClose={() => setSheetOpen(false)} onSend={onSend} />
 
       <div className={`toast ${toast ? "show" : ""}`} role="status" aria-live="polite">{toast}</div>

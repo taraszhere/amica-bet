@@ -60,8 +60,8 @@
 }
 .status { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--periwinkle); flex: none; }
-.stage-answer .dot { background: var(--coral); }
-.stage-answer .status { color: var(--coral-deep); font-weight: 600; }
+.stage-answer .dot, .stage-vote .dot { background: var(--coral); }
+.stage-answer .status, .stage-vote .status { color: var(--coral-deep); font-weight: 600; }
 .stage-won .dot { background: var(--mint); }
 .stage-won .status { color: var(--mint-deep); font-weight: 600; }
 .stage-lost .dot, .stage-void .dot, .stage-rejected .dot { background: var(--line); }
@@ -106,8 +106,14 @@
   transition: transform var(--dur-sheet) var(--ease-sheet), visibility 0s linear var(--dur-sheet);
 }
 .sheet.open { transform: none; visibility: visible; transition: transform var(--dur-sheet) var(--ease-sheet); }
-.grab { width: 40px; height: 5px; border-radius: var(--radius-pill); background: var(--line); margin: 0 auto var(--space-sm); }
-.steps { display: flex; gap: 6px; margin-bottom: 14px; }
+.sheet-top { position: relative; display: flex; justify-content: center; margin-bottom: var(--space-xs); }
+.grab { width: 40px; height: 5px; border-radius: var(--radius-pill); background: var(--line); margin-top: 2px; }
+.icon-btn {
+  position: absolute; right: -8px; top: -6px; width: var(--tap); height: var(--tap);
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink-muted);
+}
+.icon-btn:active { background: var(--mist); }
+.steps { display: flex; gap: 6px; margin: 0 40px 14px 0; }
 .steps i { flex: 1; height: 4px; border-radius: var(--radius-pill); background: var(--line); transition: background-color var(--dur-fast); }
 .steps i.on { background: var(--ink); }
 .sheet-title { margin: 0 0 var(--space-2xs); font: var(--text-headline); letter-spacing: -0.01em; }

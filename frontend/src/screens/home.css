@@ -13,6 +13,7 @@
   margin-left: auto; display: flex; align-items: center; gap: 6px;
   padding: 7px var(--space-sm); border-radius: var(--radius-pill);
   background: var(--ink); color: var(--card); font-weight: 700; white-space: nowrap;
+  height: 36px; /* fixed, so the skeleton and the number take the same space */
 }
 .balance small { font-weight: 500; opacity: 0.6; }
 
@@ -59,6 +60,7 @@
   display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px;
   border-radius: var(--radius-pill); background: var(--coral); color: var(--ink); font: var(--text-micro); font-size: 0.6875rem;
 }
+.badge.empty { visibility: hidden; } /* keeps its space so the tabs don't move when the count arrives */
 
 .feed { display: grid; gap: var(--space-sm); padding: 14px var(--space-sm); }
 @media (min-width: 900px) { .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }

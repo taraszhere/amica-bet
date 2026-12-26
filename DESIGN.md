@@ -336,10 +336,14 @@ name. A coral ring marks a friend with a challenge waiting on you.
 ### Status tabs
 Underline tabs: Your move, Live, Waiting, Done. Selected: Ink text and
 a 2px Ink underline. "Your move" shows a coral count badge with Ink
-text when it is not zero. Sticky under the header.
+text when it is not zero; its space is kept while loading so the tabs
+do not move. Sticky under the header.
 
-- **Your move:** challenges sent to you (pending, you are the opponent).
-- **Live:** accepted bets; vote buttons live here.
+- **Your move:** everything that waits on you: challenges sent to you,
+  and live bets you have not voted on yet. *Why:* someone who opens the
+  app for a few seconds clears "Your move"; a vote hidden in another tab
+  never gets cast (review round 3).
+- **Live:** all accepted bets, voted or not.
 - **Waiting:** challenges you sent that the friend has not answered.
 - **Done:** settled, void and rejected bets.
 
@@ -352,7 +356,8 @@ status line with a colored dot; actions.
 
 Actions by state:
 - Challenge to you: primary "Accept 10", secondary "Pass".
-- Live: "Who won?" with two equal secondary buttons, "I won" and
+- Live, not voted: status line "Your vote: who won?" in Coral Deep with
+  a coral dot, and two equal secondary buttons, "I won" and
   "Marco won". A tap opens an inline confirm row on a Periwinkle Wash
   panel: "Vote Marco won? You can't change it later." with primary
   "Confirm vote" and secondary "Cancel".
@@ -383,7 +388,11 @@ Bottom sheet, three steps with a 3-part progress bar: who (friend grid,
 much (big Display number with chips 5, 10, 20, 50 and "winner takes
 N"). Back and Next at the bottom; the last button says "Send to Marco".
 If a friend is selected in the friend row, the sheet starts at step 2.
-Errors show in Coral Deep above the buttons and name the fix.
+A 44px close button sits at the top right. Next stays disabled until
+the step is filled in (a friend picked, text typed). The placeholder
+never repeats a chip. Errors show in Coral Deep above the buttons and
+name the fix. New bet opens while the screen is still loading; step 1
+then shows skeleton friends.
 
 ### Toast
 Ink pill at the top, white text, one line. Says what just happened:

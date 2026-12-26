@@ -59,7 +59,6 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
 
       {stage === "vote" && !pick && (
         <div className="vote">
-          <span className="vote-q">Who won?</span>
           <div className="row actions">
             <button className="btn secondary" onClick={() => setPick(me)}>I won</button>
             <button className="btn secondary" onClick={() => setPick(friend.id)}>
