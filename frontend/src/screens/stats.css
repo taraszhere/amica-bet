@@ -1,0 +1,90 @@
+/* Stats: one column that reads like a short report (DESIGN.md: no grids of stat tiles). */
+
+.stats { gap: var(--space-lg); }
+
+/* Lead: the one big number. */
+.st-lead { display: grid; gap: var(--space-xs); justify-items: start; }
+.st-lead p { margin: 0; }
+.st-kicker { font: var(--text-label); color: var(--ink-muted); }
+.st-net { font: var(--text-display); letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
+.st-net.up { color: var(--mint-deep); }
+.st-unit { font: var(--text-headline); letter-spacing: -0.01em; }
+.st-sub { color: var(--ink-muted); }
+
+/* The report: one white card, sections split by a line. */
+.st-report { gap: 0; padding: 0 var(--space-md); }
+.st-section { display: grid; gap: var(--space-sm); padding: var(--space-lg) 0; }
+.st-section + .st-section { border-top: 1px solid var(--line); }
+.st-h { margin: 0; font: var(--text-title); letter-spacing: -0.01em; }
+.st-body { display: grid; gap: var(--space-sm); min-width: 0; }
+.st-text { margin: 0; overflow-wrap: anywhere; }
+.st-text.muted { color: var(--ink-muted); }
+.st-text b { font-weight: 800; }
+.st-big { margin: 0; display: flex; align-items: center; gap: var(--space-xs); font: var(--text-headline); letter-spacing: -0.01em; }
+
+/* Record bar: three parts labeled in place. */
+.st-bar { display: flex; gap: var(--space-2xs); height: 40px; border-radius: var(--radius-sm); overflow: hidden; transform-origin: 0 50%; }
+.st-seg {
+  display: flex; align-items: center; min-width: max-content; padding: 0 var(--space-sm);
+  font: var(--text-label); font-weight: 700; white-space: nowrap;
+}
+.st-seg.win { background: var(--mint); color: var(--ink); }
+.st-seg.loss { background: var(--ink-muted); color: var(--card); }
+.st-seg.void { background: var(--line); color: var(--ink); }
+
+.st-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--ink-muted); }
+.st-dot.win { background: var(--mint); }
+
+/* Head to head: one row per friend. */
+.st-h2h { list-style: none; margin: 0; padding: 0; display: grid; }
+.st-row { display: flex; align-items: center; gap: var(--space-sm); min-height: 60px; padding: var(--space-xs) 0; }
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-who { flex: 1; display: grid; gap: var(--space-2xs); min-width: 0; }
+.st-name { font-weight: 700; }
+.st-tag { font: var(--text-label); color: var(--ink-muted); }
+.st-tag.best { color: var(--mint-deep); font-weight: 600; }
+.st-mini {
+  flex: none; display: flex; gap: var(--space-2xs); width: 64px; height: 8px;
+  border-radius: var(--radius-pill); overflow: hidden; transform-origin: 0 50%;
+}
+.st-mini i { display: block; }
+.st-mini .win { background: var(--mint); }
+.st-mini .loss { background: var(--ink-muted); }
+.st-mini .void { background: var(--line); }
+.st-score { flex: none; min-width: 3ch; text-align: right; font-weight: 700; }
+
+/* The numbers in plain words. */
+.st-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); }
+.st-fact { display: grid; gap: var(--space-2xs); }
+.st-note { margin: 0; font: var(--text-label); color: var(--ink-muted); }
+
+/* Empty and error. */
+.st-state {
+  display: grid; justify-items: center; gap: var(--space-sm); text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+}
+.st-state h2 { margin: 0; font: var(--text-headline); letter-spacing: -0.01em; }
+.st-state p { margin: 0; max-width: 36ch; color: var(--ink-muted); }
+.st-state .btn { flex: none; min-width: 200px; }
+
+.st-skeleton { display: grid; gap: var(--space-lg); }
+
+/* The one authored moment: bars grow from zero on first load, then the labels fade in. */
+.st-bar.grow, .st-mini.grow { animation: st-grow var(--dur-sheet) var(--ease-out) both; }
+.st-mini.grow { animation-delay: calc(var(--i) * 50ms); }
+.st-bar.grow .st-seg { animation: st-fade var(--dur-fast) var(--ease-out) var(--dur-base) both; }
+@keyframes st-grow { from { transform: scaleX(0); } }
+@keyframes st-fade { from { opacity: 0; } }
+
+/* Desktop: section titles move to a left column, like headings in a printed report. */
+@media (min-width: 900px) {
+  .st-report { padding: 0 var(--space-xl); }
+  .st-section { grid-template-columns: 200px minmax(0, 1fr); column-gap: var(--space-xl); padding: var(--space-xl) 0; }
+  .st-h { padding-top: var(--space-2xs); }
+  .st-mini { width: 160px; }
+  .st-text, .st-note { max-width: 60ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-bar.grow, .st-mini.grow, .st-bar.grow .st-seg { animation: none; }
+}
