@@ -25,6 +25,7 @@ object Dependency {
   val log4catsCore      = "org.typelevel" %% "log4cats-core"              % Version.log4cats
   val log4catsSlf4j     = "org.typelevel" %% "log4cats-slf4j"             % Version.log4cats
   val logbackClassic    = "ch.qos.logback" % "logback-classic"            % Version.logback
+  val circeCore         = "io.circe"      %% "circe-core"                 % Version.circe
   val circeConfig       = "io.circe"      %% "circe-config"               % Version.circeConfig
   val weaverCats        = "org.typelevel" %% "weaver-cats"                % Version.weaver
 
@@ -50,6 +51,7 @@ object Dependency {
     val log4cats       = "2.8.0"
     val logback        = "1.6.10"
     val weaver         = "0.13.2"
+    val circe          = "0.14.6"
     val circeConfig    = "0.10.1"
     val testcontainers = "0.44.1"
   }

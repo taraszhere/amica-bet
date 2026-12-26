@@ -57,6 +57,7 @@ lazy val service = module("service")
       Dependency.bcrypt,
       Dependency.log4catsCore,
       Dependency.log4catsSlf4j,
+      Dependency.circeCore,
       Dependency.circeConfig,
       // Loaded at runtime only: Flyway's PostgreSQL support, the JDBC driver and the log output
       Dependency.flywayPostgresql % Runtime,
