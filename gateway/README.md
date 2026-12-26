@@ -27,7 +27,8 @@ docker run --rm -v "$PWD/gateway:/etc/krakend:ro" krakend:2.13 \
   check --lint-no-network --test-gin-routes --config /etc/krakend/krakend.json
 ```
 
-The `Gateway` CI workflow runs the same command on every pull request.
+The `Gateway` CI workflow runs the same command on every pull request
+and on every push to `main`.
 
 ## Run it
 
