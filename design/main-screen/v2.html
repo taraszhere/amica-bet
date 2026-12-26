@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmicaBet · 2 Ticker</title>
+<meta name="claude:search" content="Clickable prototype of the main screen of AmicaBet, a web app where friends bet tokens with each other and settle by vote. Shows open bets, lets a person accept or pass on a challenge, vote, and make a new bet. Design version 2 of 5, with sample data.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121417;--panel:#1a1d21;--line:#2a2e34;--ink:#e9eaec;--mute:#959aa3;--you:#6cc0b4;--them:#c99b6a;--warn:#e1846f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Space Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.av{display:inline-grid;place-items:center;border-radius:8px;font-weight:700;color:#121417;background:hsl(var(--h) 45% 66%);flex:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--you);box-shadow:6px 0 0 var(--them)}
+.bal{margin-left:auto;text-align:right;line-height:1.1}
+.bal .num{font-size:22px;font-weight:700}
+.bal small{display:block;color:var(--mute);font-size:12px}
+.cats{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:2px 16px 12px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px;font-weight:500;color:var(--mute);min-height:38px;white-space:nowrap;transition:background .15s,color .15s}
+.cat[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat .num{font-size:12px;margin-left:6px;opacity:.75}
+.sep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+.grid{max-width:1240px;margin:0 auto;padding:12px 16px 140px;display:grid;gap:20px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.composer{position:sticky;top:120px}.dock{display:none}}
+.list{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:16px 4px;border-bottom:1px solid var(--line);animation:in .35s ease-out both;animation-delay:calc(var(--i)*40ms)}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.row .t{font-weight:600;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.row .sub{grid-column:1;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13.5px;flex-wrap:wrap}
+.side{grid-row:1/3;grid-column:2;text-align:right;display:grid;align-content:start;gap:4px}
+.side .num{font-size:20px;font-weight:700}
+.side small{color:var(--mute);font-size:12px}
+.split{grid-column:1/-1;display:flex;height:6px;border-radius:9px;overflow:hidden;gap:2px;margin-top:4px}
+.split i{flex:1;background:var(--you)}.split i+i{background:var(--them)}
+.st-settled .split i+i,.st-void .split i,.st-void .split i+i,.st-rejected .split i,.st-rejected .split i+i{background:var(--line)}
+.tag{font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
+.st-answer .tag,.st-vote .tag{border-color:var(--warn);color:var(--warn)}
+.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
+.btn{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:600}
+.btn.pri{background:var(--you);border-color:var(--you);color:#0e1a18}
+.btn:active{transform:translateY(1px)}
+.empty{color:var(--mute);padding:40px 4px}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.composer h2{margin:0;font-size:18px}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:16px;color:var(--ink)}
+.fr{display:flex;gap:6px;flex-wrap:wrap}
+.fr button{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:8px;min-height:40px}
+.fr button[aria-pressed=true]{border-color:var(--you);background:color-mix(in srgb,var(--you) 14%,transparent)}
+.wrow{display:flex;gap:6px}.wrow button{flex:1;min-height:42px;border-radius:8px;border:1px solid var(--line);background:none}
+.wrow button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prev{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.err{color:var(--warn);font-size:13px;min-height:18px;margin:0}
+@media(min-width:960px){.x{display:none}}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.dock button{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--you);color:#0e1a18;font-weight:700;font-size:16px}
+@media(max-width:959px){.composer{position:fixed;left:0;right:0;bottom:0;z-index:9;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,0,1);padding-bottom:calc(18px + env(safe-area-inset-bottom))}.composer.on{transform:none}}
+.toast{position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top));z-index:30;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;transform:translateX(130%);transition:transform .3s;max-width:80vw}
+.toast.on{transform:none}
+:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><i></i>AmicaBet</div>
+    <div class="bal"><span class="num" id="bal"></span> <small id="held"></small></div>
+  </div>
+  <div class="cats" id="cats" role="toolbar" aria-label="Filter bets"></div>
+</header>
+<div class="grid">
+  <main class="list" id="list"></main>
+  <form class="composer" id="composer" aria-label="New bet">
+    <div style="display:flex;align-items:center"><h2>New bet</h2><button type="button" class="btn x" id="x" aria-label="Close" style="margin-left:auto">Close</button></div>
+    <div><div style="font-size:13px;color:var(--mute);margin-bottom:6px">Against</div><div class="fr" id="fr"></div></div>
+    <label>The bet<input id="title" maxlength="100" placeholder="Bears beat the Packers on Sunday" autocomplete="off"></label>
+    <div><div style="font-size:13px;color:var(--mute);margin-bottom:6px">Wager each</div><div class="wrow" id="wrow"></div></div>
+    <div class="prev"><span>Pool if accepted</span><span class="num" id="pool"></span></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn pri" style="min-height:48px">Send challenge</button>
+  </form>
+</div>
+<div class="dock"><button id="dock">New bet</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const ui = { cat: "move", draft: { friendId: null, wager: 10 } };
+  const cats = [["all", "All"], ["move", "Your move"], ["live", "Live"], ["waiting", "Waiting"], ["done", "Settled"]];
+  function render(s) {
+    $("bal").textContent = s.balance; $("held").textContent = `${AB.held()} held in live bets`;
+    const g = AB.groups(); g.all = s.bets;
+    $("cats").innerHTML = cats.map(([k, n]) => `<button class="cat" aria-pressed="${ui.cat === k}" data-c="${k}">${n}<span class="num">${g[k].length}</span></button>`).join("") +
+      `<span class="sep"></span>` + AB.friends.map((f) => `<button class="cat" aria-pressed="${ui.cat === f.id}" data-c="${f.id}">${f.name}</button>`).join("");
+    const list = g[ui.cat] || s.bets.filter((b) => AB.other(b).id === ui.cat);
+    $("list").innerHTML = list.length ? list.map((b, i) => {
+      const o = AB.other(b), st = AB.stage(b);
+      return `<article class="row st-${st}" style="--i:${i}">
+        <div class="t">${AB.esc(b.title)}</div>
+        <div class="side"><span class="num">${b.wager * 2}</span><small>pool</small></div>
+        <div class="sub">${AB.avatar(o, 20)}<span>${o.name}</span><span class="tag">${AB.label(b)}</span><span>${b.ago}</span></div>
+        <div class="split" aria-hidden="true"><i></i><i></i></div>
+        ${actionsHTML(b) ? `<div class="acts">${actionsHTML(b)}</div>` : ""}
+      </article>`;
+    }).join("") : `<p class="empty">No bets here yet.</p>`;
+    $("fr").innerHTML = AB.friends.map((f) => `<button type="button" aria-pressed="${ui.draft.friendId === f.id}" data-pick="${f.id}">${AB.avatar(f, 26)}${f.name}</button>`).join("");
+    $("wrow").innerHTML = [5, 10, 20, 50].map((w) => `<button type="button" class="num" aria-pressed="${ui.draft.wager === w}" data-w="${w}">${w}</button>`).join("");
+    $("pool").textContent = ui.draft.wager * 2;
+    $("toast").textContent = s.toast; $("toast").classList.toggle("on", !!s.toast);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.c) { ui.cat = t.dataset.c; render(AB.state); }
+    if (t.dataset.pick) { ui.draft.friendId = t.dataset.pick; render(AB.state); }
+    if (t.dataset.w) { ui.draft.wager = +t.dataset.w; render(AB.state); }
+    if (t.id === "x") $("composer").classList.remove("on");
+    if (t.id === "dock") { $("composer").classList.add("on"); $("title").focus(); }
+  });
+  $("composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const err = AB.create({ ...ui.draft, title: $("title").value });
+    $("err").textContent = err;
+    if (!err) { $("title").value = ""; ui.cat = "waiting"; $("composer").classList.remove("on"); render(AB.state); }
+  });
+  addEventListener("keydown", (e) => e.key === "Escape" && $("composer").classList.remove("on"));
+  AB.subscribe(render);
+  versionBar(2);
+}
+</script>
+</body>
+</html>

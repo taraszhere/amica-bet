@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmicaBet · 5 Lanes</title>
+<meta name="claude:search" content="Clickable prototype of the main screen of AmicaBet, a web app where friends bet tokens with each other and settle by vote. Shows open bets, lets a person accept or pass on a challenge, vote, and make a new bet. Design version 5 of 5, with sample data.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f6;--card:#fff;--ink:#14162b;--mute:#61647a;--line:#dde0ea;--acc:#5b5fe0;--coral:#ef7a63;--mint:#3fae94}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.45 Sora,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-weight:700;color:#fff;background:hsl(var(--h) 50% 55%);flex:none}
+.bar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px)}
+.barin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 8px}
+.mini{font-weight:700}
+.minibal{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;opacity:var(--p,0)}
+.chips{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:38px;display:flex;align-items:center;gap:6px}
+.chips a b{background:var(--coral);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.hero{max-width:1180px;margin:0 auto;padding:10px 18px 6px;transform-origin:left top;transform:scale(calc(1 - var(--p,0) * .12));opacity:calc(1 - var(--p,0) * .9)}
+.hero .bal{font-size:clamp(64px,18vw,128px);font-weight:800;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}
+.hero .bal small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--mute);margin-left:8px}
+.hero p{margin:8px 0 0;font-size:19px;color:var(--mute)}
+.hero p b{color:var(--ink)}
+section{max-width:1180px;margin:0 auto;padding:30px 0 0}
+section h2{margin:0 18px 14px;font-size:24px;letter-spacing:-.02em;display:flex;gap:10px;align-items:baseline}
+section h2 small{font-size:14px;color:var(--mute);font-weight:500}
+.reveal{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .7s ease,transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.lane{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 18px 16px;scrollbar-width:none}
+.lane::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(78%,300px);scroll-snap-align:start;background:var(--card);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px;min-height:300px;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(20,22,43,.35);transition:transform .5s cubic-bezier(.16,1,.3,1) calc(var(--i)*70ms),opacity .5s calc(var(--i)*70ms)}
+.reveal:not(.in) .card{transform:translateX(30px);opacity:0}
+.top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.top b{color:var(--ink)}
+.ring{position:relative;width:96px;height:96px;margin:2px 0}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:22px;line-height:1}
+.ring span small{font-size:11px;font-weight:500;color:var(--mute)}
+.card .t{font-weight:700;font-size:19px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.card .s{font-size:13.5px;color:var(--mute);margin-top:auto}
+.st-answer .s,.st-vote .s{color:var(--coral);font-weight:600}
+.acts{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.none{margin:0 18px;color:var(--mute)}
+.fab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;transform:translateX(-50%);width:min(170px,90vw);height:56px;border-radius:28px;background:var(--acc);color:#fff;box-shadow:0 16px 36px -14px var(--acc);overflow:hidden;transition:width .45s cubic-bezier(.32,.72,0,1),height .45s cubic-bezier(.32,.72,0,1),border-radius .45s,bottom .45s}
+.fab.on{width:min(560px,calc(100vw - 20px));height:min(470px,calc(100dvh - 120px));border-radius:30px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(20,22,43,.45)}
+.fab>button.open{position:absolute;inset:0;border:0;background:none;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.fab.on>button.open{opacity:0;pointer-events:none}
+.form{position:absolute;inset:0;padding:20px;display:grid;align-content:start;gap:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.fab.on .form{opacity:1;pointer-events:auto;transition-delay:.2s}
+.form h3{margin:0;font-size:20px;display:flex;align-items:center}
+.form h3 button{margin-left:auto;border:0;background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.row button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:8px;min-height:42px}
+.row button[aria-pressed=true]{border-color:var(--acc);background:#eef0ff}
+.row.w button{padding:6px 16px}
+label{font-size:13px;color:var(--mute);display:grid;gap:6px}
+input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:13px;font-size:16px}
+.err{color:var(--coral);font-size:13.5px;min-height:18px;margin:0}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));z-index:30;transform:translate(-50%,-30px);opacity:0;background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;transition:.35s cubic-bezier(.16,1,.3,1);max-width:90vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+@media(min-width:900px){.card{flex-basis:300px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal,.reveal:not(.in) .card{opacity:1;transform:none}.hero{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <div class="barin"><span class="mini">AmicaBet</span><span class="minibal" id="minibal"></span></div>
+  <nav class="chips" id="chips" aria-label="Jump to"></nav>
+</div>
+<div class="hero" id="hero"><div class="bal"><span id="bal"></span><small>tokens</small></div><p id="sum"></p></div>
+<main id="lanes"></main>
+<div style="height:140px"></div>
+<div class="fab" id="fab">
+  <button class="open" id="open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New bet</button>
+  <form class="form" id="form" aria-label="New bet"></form>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const d = { friendId: null, title: "", wager: 10 }; let err = "";
+  const lanes = [["move", "Your move"], ["live", "Running"], ["waiting", "Sent"], ["done", "Settled"]];
+  const ring = (b) => {
+    const c = 2 * Math.PI * 40, st = AB.stage(b), won = b.winner === "me";
+    const a = st === "settled" ? (won ? c : 0) : c / 2;
+    const col = st === "void" || st === "rejected" ? "var(--line)" : "var(--acc)";
+    return `<div class="ring" aria-hidden="true"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" stroke="var(--bg)"/><circle cx="48" cy="48" r="40" stroke="${col}" stroke-dasharray="${a} ${c}" stroke-linecap="round"/></svg><span>${b.wager * 2}<small>pool</small></span></div>`;
+  };
+  let io;
+  function render(s) {
+    $("bal").textContent = s.balance; $("minibal").textContent = `${s.balance} tokens`;
+    const g = AB.groups(); g.waiting = g.waiting.filter((b) => b.status === "pending");
+    $("sum").innerHTML = g.move.length ? `<b>${g.move.length} bets need you.</b> ${AB.held()} tokens are in play.` : `You're all caught up. ${AB.held()} tokens are in play.`;
+    $("chips").innerHTML = lanes.map(([k, n]) => `<a href="#${k}">${n}${k === "move" && g.move.length ? `<b>${g.move.length}</b>` : ""}</a>`).join("");
+    const seen = new Set([...document.querySelectorAll(".reveal.in")].map((e) => e.id));
+    $("lanes").innerHTML = lanes.map(([k, n]) => `<section id="${k}" class="reveal ${seen.has(k) || reduceMotion ? "in" : ""}"><h2>${n} <small>${g[k].length}</small></h2>
+      ${g[k].length ? `<div class="lane">${g[k].map((b, i) => {
+        const o = AB.other(b);
+        return `<article class="card st-${AB.stage(b)}" style="--i:${i}"><div class="top">${AB.avatar(o, 32)}<span><b>${o.name}</b> · ${b.ago}</span></div>${ring(b)}
+          <div class="t">${AB.esc(b.title)}</div><div class="s">${AB.label(b)}</div>${actionsHTML(b) ? `<div class="acts">${actionsHTML(b)}</div>` : ""}</article>`;
+      }).join("")}</div>` : `<p class="none">Nothing here.</p>`}</section>`).join("");
+    io?.disconnect();
+    io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.15 });
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
+    $("toast").textContent = s.toast; $("toast").classList.toggle("on", !!s.toast);
+  }
+  function form() {
+    const f = AB.byId[d.friendId];
+    $("form").innerHTML = `<h3>New bet<button type="button" data-close>Close</button></h3>
+      <label>Against<div class="row">${AB.friends.map((x) => `<button type="button" aria-pressed="${d.friendId === x.id}" data-pick="${x.id}">${AB.avatar(x, 28)}${x.name}</button>`).join("")}</div></label>
+      <label>The bet<input id="title" maxlength="100" placeholder="Bears beat the Packers on Sunday" value="${AB.esc(d.title)}" autocomplete="off"></label>
+      <label>Wager each<div class="row w">${[5, 10, 20, 50].map((w) => `<button type="button" aria-pressed="${d.wager === w}" data-w="${w}">${w}</button>`).join("")}</div></label>
+      <p class="err" role="alert">${err}</p>
+      <button class="btn pri" style="min-height:52px">${f ? `Send to ${f.name} · pool ${d.wager * 2}` : "Send challenge"}</button>`;
+    $("title").oninput = (e) => (d.title = e.target.value);
+  }
+  const open = (on) => { $("fab").classList.toggle("on", on); if (on) { err = ""; form(); } };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "open") open(true);
+    if (t.dataset.close !== undefined) open(false);
+    if (t.dataset.pick) { d.friendId = t.dataset.pick; form(); }
+    if (t.dataset.w) { d.wager = +t.dataset.w; form(); }
+  });
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); err = AB.create(d); if (err) form(); else { d.title = ""; open(false); } });
+  addEventListener("keydown", (e) => e.key === "Escape" && open(false));
+  // Scroll-linked header: the big balance shrinks away and the compact bar fades in.
+  const onScroll = () => document.documentElement.style.setProperty("--p", Math.min(1, scrollY / 180).toFixed(3));
+  if (!reduceMotion) addEventListener("scroll", onScroll, { passive: true }); else document.documentElement.style.setProperty("--p", 1);
+  onScroll();
+  AB.subscribe(render); versionBar(5);
+}
+</script>
+</body>
+</html>

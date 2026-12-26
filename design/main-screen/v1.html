@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmicaBet · 1 Stories</title>
+<meta name="claude:search" content="Clickable prototype of the main screen of AmicaBet, a web app where friends bet tokens with each other and settle by vote. Shows open bets, lets a person accept or pass on a challenge, vote, and make a new bet. Design version 1 of 5, with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--card:#fff;--ink:#17161b;--mute:#6b6a73;--line:#ecebe8;--acc:#e85d52;--acc2:#2aa198;--soft:#f3f1ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-weight:700;color:#fff;background:hsl(var(--h) 55% 52%);flex:none}
+.wrap{max-width:620px;margin:0 auto;padding:0 0 120px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.bal{margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.bal small{font-weight:500;opacity:.6}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:8px 16px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0;font-size:12.5px;color:var(--mute);flex:none}
+.ring{padding:2.5px;border-radius:50%;background:var(--line)}
+.ring.hot{background:conic-gradient(var(--acc),#f2a65a,var(--acc))}
+.ring>span,.ring>.all{border:2.5px solid var(--bg)}
+.all{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;color:var(--ink)}
+.story[aria-pressed=true]{color:var(--ink);font-weight:700}
+.story[aria-pressed=true] .ring{background:var(--ink)}
+.tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(56px + env(safe-area-inset-top));background:var(--bg);z-index:4}
+.tab{background:none;border:0;padding:12px 10px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tab b{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px}
+.feed{display:grid;gap:12px;padding:14px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.who{display:flex;align-items:center;gap:10px;font-size:14px}
+.who b{font-weight:700}.who span{color:var(--mute)}
+.t{font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.d{color:var(--mute);font-size:14.5px;margin-top:-6px}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.pool{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc2)}
+.st-answer .dot,.st-vote .dot{background:var(--acc)}
+.st-settled .dot{background:#3a8a4f}.st-void .dot,.st-rejected .dot{background:#b3b1ab}
+.acts{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty{padding:48px 16px;text-align:center;color:var(--mute)}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tb{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mute);min-width:56px;min-height:44px}
+.tb[aria-current]{color:var(--ink);font-weight:700}
+.plus{width:52px;height:52px;border-radius:18px;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px -6px var(--acc);transition:transform .15s}
+.plus:active{transform:scale(.94)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scrim{position:fixed;inset:0;background:rgba(20,18,25,.4);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:620px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.72,0,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.steps{display:flex;gap:6px;margin:0 0 14px}.steps i{flex:1;height:4px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--ink)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fpick{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.fpick[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+textarea{width:100%;font:600 19px/1.3 Figtree,sans-serif;border:0;background:var(--soft);border-radius:16px;padding:14px;resize:none;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 13px;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wager{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.wager small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
+.err{color:#c2412d;font-size:14px;min-height:20px;margin:8px 0 0}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:30;transform:translate(-50%,-140%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14.5px;transition:transform .35s cubic-bezier(.32,.72,0,1);max-width:90vw}
+.toast.on{transform:translate(-50%,0)}
+:focus-visible{outline:2.5px solid var(--acc2);outline-offset:2px}
+@media(min-width:900px){.feed{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{max-width:880px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 40 28" style="width:34px;height:24px;stroke:none" aria-hidden="true"><circle cx="13" cy="14" r="11" fill="#e85d52"/><circle cx="27" cy="14" r="11" fill="#2aa198"/><path d="M20 5.5a11 11 0 0 1 0 17a11 11 0 0 1 0-17z" fill="#f2b84b"/></svg>AmicaBet</div>
+    <div class="bal" aria-label="Balance"><span id="bal"></span><small>tokens</small></div>
+  </header>
+  <div class="stories" id="stories" role="toolbar" aria-label="Filter by friend"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <main class="feed" id="feed"></main>
+</div>
+<nav class="tabbar" aria-label="Main">
+  <button class="tb" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bets</button>
+  <button class="tb"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Friends</button>
+  <button class="plus" id="new" aria-label="New bet"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tb"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button class="tb"><span class="av" style="--h:210;width:24px;height:24px;font-size:9px">TZ</span>You</button>
+</nav>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const ui = { tab: "move", friend: null, step: 0, draft: { friendId: null, title: "", wager: 10 }, err: "" };
+  const tabs = [["move", "Your move"], ["live", "Live"], ["waiting", "Waiting"], ["done", "Done"]];
+
+  function render(s) {
+    $("bal").textContent = s.balance;
+    const g = AB.groups();
+    const needs = new Set(g.move.map((b) => AB.other(b).id));
+    $("stories").innerHTML = `<button class="story" aria-pressed="${!ui.friend}" data-f=""><span class="ring"><span class="all">All</span></span>Everyone</button>` +
+      AB.friends.map((f) => `<button class="story" aria-pressed="${ui.friend === f.id}" data-f="${f.id}"><span class="ring ${needs.has(f.id) ? "hot" : ""}">${AB.avatar(f, 58)}</span>${f.name}</button>`).join("");
+    $("tabs").innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" aria-selected="${ui.tab === k}" data-t="${k}">${n}${k === "move" && g.move.length ? `<b>${g.move.length}</b>` : ""}</button>`).join("");
+    const list = g[ui.tab].filter((b) => !ui.friend || AB.other(b).id === ui.friend);
+    $("feed").innerHTML = list.length ? list.map((b, i) => {
+      const o = AB.other(b);
+      return `<article class="card st-${AB.stage(b)}" style="--i:${i}">
+        <div class="who">${AB.avatar(o, 34)}<div><b>${o.name}</b> <span>· ${b.ago}</span></div></div>
+        <div class="t">${AB.esc(b.title)}</div>${b.desc ? `<div class="d">${AB.esc(b.desc)}</div>` : ""}
+        <div class="meta"><span class="pool">${b.wager} each · pool ${b.wager * 2}</span><span class="dot"></span>${AB.label(b)}</div>
+        ${actionsHTML(b) ? `<div class="acts">${actionsHTML(b)}</div>` : ""}
+      </article>`;
+    }).join("") : `<div class="empty">Nothing here${ui.friend ? " with " + AB.byId[ui.friend].name : ""}. Tap + to start a bet.</div>`;
+    $("toast").textContent = s.toast; $("toast").classList.toggle("on", !!s.toast);
+  }
+
+  function sheet() {
+    const d = ui.draft, f = AB.byId[d.friendId];
+    const ideas = ["Bears win on Sunday", "I beat you at padel", "You're late to dinner", "It snows before Friday"];
+    const body = [
+      `<h2>Who are you betting?</h2><div class="fgrid">${AB.friends.map((x) => `<button class="fpick" aria-pressed="${d.friendId === x.id}" data-pick="${x.id}">${AB.avatar(x, 48)}${x.name}</button>`).join("")}</div>`,
+      `<h2>What's the bet with ${f?.name}?</h2><label for="title" class="d" style="display:block;margin:6px 0 8px">Say it so you both agree who wins.</label><textarea id="title" rows="3" maxlength="100" placeholder="Bears beat the Packers on Sunday">${AB.esc(d.title)}</textarea><div class="chips">${ideas.map((t) => `<button class="chip" data-idea="${t}">${t}</button>`).join("")}</div>`,
+      `<h2>How much?</h2><div class="wager">${d.wager}<small>tokens each · winner takes ${d.wager * 2}</small></div><div class="chips" style="justify-content:center">${[5, 10, 20, 50].map((w) => `<button class="chip" aria-pressed="${d.wager === w}" data-w="${w}">${w}</button>`).join("")}</div>`,
+    ][ui.step];
+    $("sheet").innerHTML = `<div class="grab"></div><div class="steps">${[0, 1, 2].map((i) => `<i class="${i <= ui.step ? "on" : ""}"></i>`).join("")}</div><span id="sh" hidden>New bet</span>${body}
+      <p class="err" role="alert">${ui.err}</p>
+      <div class="acts">${ui.step ? `<button class="btn ghost" data-back>Back</button>` : `<button class="btn ghost" data-close>Cancel</button>`}<button class="btn pri" data-next>${ui.step === 2 ? `Send to ${f?.name}` : "Next"}</button></div>`;
+    $("title")?.addEventListener("input", (e) => (d.title = e.target.value));
+  }
+  function open(on) { $("scrim").classList.toggle("on", on); $("sheet").classList.toggle("on", on); if (on) { ui.step = 0; ui.err = ""; ui.draft = { friendId: ui.friend, title: "", wager: 10 }; if (ui.friend) ui.step = 1; sheet(); } }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button,[data-close]"); if (!t) return;
+    if (t.dataset.f !== undefined) { ui.friend = t.dataset.f || null; render(AB.state); }
+    if (t.dataset.t) { ui.tab = t.dataset.t; render(AB.state); }
+    if (t.id === "new") open(true);
+    if (t.dataset.close !== undefined) open(false);
+    if (t.dataset.pick) { ui.draft.friendId = t.dataset.pick; ui.step = 1; ui.err = ""; sheet(); }
+    if (t.dataset.idea) { ui.draft.title = t.dataset.idea; sheet(); }
+    if (t.dataset.w) { ui.draft.wager = +t.dataset.w; sheet(); }
+    if (t.dataset.back !== undefined) { ui.step--; ui.err = ""; sheet(); }
+    if (t.dataset.next !== undefined) {
+      const d = ui.draft;
+      ui.err = ui.step === 0 && !d.friendId ? "Pick a friend" : ui.step === 1 && !d.title.trim() ? "Say what the bet is" : "";
+      if (!ui.err && ui.step === 2) { ui.err = AB.create(d); if (!ui.err) { open(false); ui.tab = "waiting"; return render(AB.state); } }
+      else if (!ui.err) ui.step++;
+      sheet();
+    }
+  });
+  $("scrim").onclick = () => open(false);
+  addEventListener("keydown", (e) => e.key === "Escape" && open(false));
+  AB.subscribe(render);
+  versionBar(1);
+}
+</script>
+</body>
+</html>

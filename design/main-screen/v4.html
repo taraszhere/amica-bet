@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmicaBet · 4 Sentence</title>
+<meta name="claude:search" content="Clickable prototype of the main screen of AmicaBet, a web app where friends bet tokens with each other and settle by vote. Shows open bets, lets a person accept or pass on a challenge, vote, and make a new bet. Design version 4 of 5, with sample data.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1b1b1f;--mute:#6e6e78;--line:#e7e7ec;--acc:#4b4fd6;--accs:#eef0ff;--warm:#d9603b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-weight:600;color:#fff;background:hsl(var(--h) 42% 50%);flex:none}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px 120px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:700;letter-spacing:-.01em}
+.bal{font-variant-numeric:tabular-nums;font-weight:600}
+.bal span{color:var(--mute);font-weight:400}
+.say{margin:34px 0 6px;font:400 clamp(34px,8vw,52px)/1.12 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.say .slot{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid var(--acc);background:none;padding:0 2px;color:var(--acc);font:inherit;font-style:italic;cursor:pointer;line-height:1.05}
+.say .slot.empty{color:#9b9cf0}
+.say input.slot{width:100%;font-style:italic;outline:none;border-radius:0;margin-top:6px}
+.say input.slot::placeholder{color:#a9abf2}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0;min-height:0}
+.pick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;animation:fade .25s both;animation-delay:calc(var(--i)*30ms)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.send{display:flex;align-items:center;gap:14px;margin-top:18px}
+.send button{min-height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:16px;transition:transform .12s}
+.send button:active{transform:scale(.97)}
+.send small{color:var(--mute)}
+.err{color:var(--warm);min-height:22px;margin:8px 0 0;font-size:14px}
+h2{font:400 30px/1.1 "Instrument Serif",Georgia,serif;margin:44px 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:18px 0;border-top:1px solid var(--line);animation:fade .4s both;animation-delay:calc(var(--i)*50ms)}
+.item .t{font-weight:600;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.item .m{grid-column:2;color:var(--mute);font-size:14px;display:flex;gap:6px;flex-wrap:wrap}
+.item .m b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.st-answer .m .s,.st-vote .m .s{color:var(--warm);font-weight:600}
+.acts{grid-column:2;display:flex;gap:8px;margin-top:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.quiet{color:var(--mute);padding:14px 0;border-top:1px solid var(--line)}
+details{border-top:1px solid var(--line);margin-top:8px}
+summary{cursor:pointer;padding:16px 0;color:var(--mute);font-weight:500;min-height:44px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:500;z-index:30;transition:transform .3s;max-width:90vw}
+.toast.on{transform:translate(-50%,0)}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brand">AmicaBet</div><div class="bal"><span id="bal"></span> <span>tokens</span></div></header>
+  <form id="f" aria-label="New bet">
+    <p class="say" id="say"></p>
+    <div class="pick" id="pick"></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="send"><button>Send it</button><small id="hint"></small></div>
+  </form>
+  <h2>Needs you <small id="n1"></small></h2><div id="move"></div>
+  <h2>Running <small id="n2"></small></h2><div id="run"></div>
+  <details><summary>Finished bets</summary><div id="done"></div></details>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const d = { friendId: null, title: "", wager: 10 }; let open = null;
+  function sentence() {
+    const f = AB.byId[d.friendId];
+    $("say").innerHTML = `I bet <button type="button" class="slot ${f ? "" : "empty"}" data-open="friend" aria-expanded="${open === "friend"}">${f ? f.name : "someone"}</button>
+      <button type="button" class="slot" data-open="wager" aria-expanded="${open === "wager"}">${d.wager} tokens</button> that
+      <input class="slot" id="title" maxlength="100" placeholder="the Bears win Sunday" aria-label="What the bet is" value="${AB.esc(d.title)}" autocomplete="off">`;
+    $("pick").innerHTML = open === "friend" ? AB.friends.map((x, i) => `<button type="button" style="--i:${i}" aria-pressed="${d.friendId === x.id}" data-pick="${x.id}">${AB.avatar(x, 28)}${x.name}</button>`).join("")
+      : open === "wager" ? [5, 10, 15, 20, 50].map((w, i) => `<button type="button" style="--i:${i};padding-left:14px" aria-pressed="${d.wager === w}" data-w="${w}">${w} tokens</button>`).join("") : "";
+    $("hint").textContent = f ? `${f.name} accepts, then winner takes ${d.wager * 2}` : "Tap the blue words to change them";
+    $("title").oninput = (e) => (d.title = e.target.value);
+  }
+  const item = (b, i) => {
+    const o = AB.other(b);
+    return `<div class="item st-${AB.stage(b)}" style="--i:${i}">${AB.avatar(o, 40)}<div class="t">${AB.esc(b.title)}</div>
+      <div class="m"><span class="s">${AB.label(b)}</span>·<b>${b.wager}</b> each·<span>${b.ago}</span></div>
+      ${actionsHTML(b) ? `<div class="acts">${actionsHTML(b)}</div>` : ""}</div>`;
+  };
+  function render(s) {
+    $("bal").textContent = s.balance;
+    const g = AB.groups();
+    const run = [...g.live, ...g.waiting];
+    $("n1").textContent = g.move.length; $("n2").textContent = run.length;
+    $("move").innerHTML = g.move.map(item).join("") || `<div class="quiet">Nothing needs you right now.</div>`;
+    $("run").innerHTML = run.map(item).join("") || `<div class="quiet">Nothing running.</div>`;
+    $("done").innerHTML = g.done.map(item).join("");
+    $("toast").textContent = s.toast; $("toast").classList.toggle("on", !!s.toast);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.open) { open = open === t.dataset.open ? null : t.dataset.open; sentence(); }
+    if (t.dataset.pick) { d.friendId = t.dataset.pick; open = null; sentence(); $("title").focus(); }
+    if (t.dataset.w) { d.wager = +t.dataset.w; open = null; sentence(); }
+  });
+  $("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const err = AB.create(d); $("err").textContent = err;
+    if (!err) { d.title = ""; d.friendId = null; sentence(); } else if (!d.friendId) { open = "friend"; sentence(); }
+  });
+  sentence(); AB.subscribe(render); versionBar(4);
+}
+</script>
+</body>
+</html>

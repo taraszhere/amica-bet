@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmicaBet main screen: 5 versions</title>
+<meta name="claude:search" content="Five clickable prototypes of the main screen of a friends-only betting web app, each with a different layout, typeface and colour. A person opens each version, taps through open bets and the new-bet flow, and compares them. Phone-first design exploration with a recommendation.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf8;--ink:#17161b;--mute:#6b6a73;--line:#ecebe8;--acc:#e85d52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+.rec{margin:22px 0 28px;padding:18px;border-radius:20px;background:var(--ink);color:#fff;max-width:760px}
+.rec b{color:#ffb4a8}
+.rec p{margin:6px 0 0;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+a.v{display:grid;gap:10px;text-decoration:none;color:inherit}
+a.v img{width:100%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:22px;border:1px solid var(--line);background:#fff;transition:transform .2s}
+a.v:hover img{transform:translateY(-4px)}
+a.v h2{margin:0;font-size:19px;display:flex;gap:8px;align-items:center}
+a.v h2 span{font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px}
+a.v p{margin:0;color:var(--mute);font-size:14.5px}
+a.v:focus-visible{outline:2.5px solid var(--acc);outline-offset:4px;border-radius:22px}
+.note{margin-top:28px;color:var(--mute);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){a.v img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AmicaBet main screen, 5 ways</h1>
+  <p class="lead">Each version is clickable: accept or pass on a challenge, vote on a live bet, and make a new bet. Names and bets are sample data. The bar at the bottom left of each version switches between them.</p>
+  <div class="rec"><b>My pick: 1 Stories.</b>
+    <p>It matches what you asked for most closely: open bets on first view, a new bet in three taps from the + button, friends along the top like Instagram, a Kalshi-style tab bar, and calm colours. In phase 3 I'd add the scroll motion from version 5 (the balance that shrinks into the header and cards that rise in as you scroll).</p></div>
+  <div class="grid">
+    <a class="v" href="v1.html"><img src="shots/v1.jpg" alt="Version 1: friend circles on top, tabs, white bet cards, bottom tab bar with a coral plus button"><h2>1 Stories <span>Pick</span></h2><p>Instagram feel. Friend circles filter the feed; a ring marks who's waiting on you. Bottom sheet makes a bet in 3 steps. Figtree, warm white, coral and teal from the logo.</p></a>
+    <a class="v" href="v2.html"><img src="shots/v2.jpg" alt="Version 2: dark list of bets with a two-colour bar under each and a category bar on top"><h2>2 Ticker</h2><p>Kalshi feel. Category bar with counts and friend names, dense rows with the pool on the right. New bet is a side panel on desktop. Space Grotesk and mono numbers on graphite.</p></a>
+    <a class="v" href="v3.html"><img src="shots/v3.jpg" alt="Version 3: deep green screen with versus cards, two avatars and a gold coin for the pool"><h2>3 Matchup</h2><p>Sports night. Tap a friend to challenge them. Bets are versus cards with the pool as a gold coin between you, swiped sideways. Barlow Condensed on deep green.</p></a>
+    <a class="v" href="v4.html"><img src="shots/v4.jpg" alt="Version 4: white page with a large serif sentence: I bet someone 10 tokens that"><h2>4 Sentence</h2><p>Make a bet by finishing one sentence: "I bet Marco 10 tokens that…". Open bets as a quiet list under it. Instrument Serif and Inter on white with indigo.</p></a>
+    <a class="v" href="v5.html"><img src="shots/v5.jpg" alt="Version 5: very large balance number and sideways lanes of tall cards with a ring for the pool"><h2>5 Lanes</h2><p>Rivian feel. A huge balance shrinks into the header as you scroll, and each lane of bets slides in. The New bet pill grows into the form. Sora on soft grey with periwinkle.</p></a>
+  </div>
+  <p class="note">Votes are simulated: after you vote, your friend "votes" the same way a moment later so you can see a bet settle.</p>
+</div>
+</body>
+</html>

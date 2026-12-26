@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmicaBet · 3 Matchup</title>
+<meta name="claude:search" content="Clickable prototype of the main screen of AmicaBet, a web app where friends bet tokens with each other and settle by vote. Shows open bets, lets a person accept or pass on a challenge, vote, and make a new bet. Design version 3 of 5, with sample data.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10302a;--deep:#0b241f;--card:#163b33;--line:#24524a;--ink:#f4eedf;--mute:#a9b9ad;--gold:#e6b450;--you:#f0907f;--them:#6fc7b6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-weight:700;color:var(--deep);background:hsl(var(--h) 60% 72%);flex:none}
+.wrap{max-width:1080px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 120px}
+header{display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.01em}
+.score{margin-left:auto;display:flex;align-items:baseline;gap:6px;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.score b{font:800 26px/1 "Barlow Condensed";color:var(--gold);font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.challenge{margin:18px 0 8px;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:16px}
+.challenge h2{margin:0 0 10px;font-size:26px;font-weight:700}
+.opp{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.opp::-webkit-scrollbar{display:none}
+.opp button{flex:none;background:none;border:0;padding:0;display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute);transition:transform .15s}
+.opp button:active{transform:scale(.93)}
+.opp .av{outline:2px solid var(--line);outline-offset:3px}
+h3{font:700 22px/1.1 "Barlow Condensed";margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+h3 em{font-style:normal;background:var(--gold);color:var(--deep);border-radius:999px;font-size:14px;padding:1px 9px}
+.lane{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 6px}
+.lane::-webkit-scrollbar{display:none}
+.vs{flex:0 0 min(86%,360px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:14px;animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.face{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+.face div{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.coin{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d58b,var(--gold) 60%,#b9862c);color:var(--deep);display:grid;place-items:center;font:800 24px/1 "Barlow Condensed";box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 18%,transparent)}
+.coin small{display:block;font-size:10px;font-weight:700;margin-top:-4px}
+.vs .t{font:700 24px/1.1 "Barlow Condensed";text-align:center;overflow-wrap:anywhere}
+.vs .note{text-align:center;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:700;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+.board{display:grid;gap:8px}
+@media(min-width:860px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.line .t{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.line small{display:block;color:var(--mute);font-size:13px}
+.line .p{font:800 22px/1 "Barlow Condensed";color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.st-void .p,.st-rejected .p{color:var(--mute);text-decoration:line-through}
+.pair{display:flex}.pair .av+.av{margin-left:-10px;box-shadow:0 0 0 2px var(--card)}
+.empty{color:var(--mute);background:var(--card);border-radius:16px;padding:22px;text-align:center}
+.over{position:fixed;inset:0;z-index:20;background:var(--deep);display:grid;align-content:start;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto;opacity:0;pointer-events:none;transform:scale(1.03);transition:opacity .25s,transform .3s}
+.over.on{opacity:1;pointer-events:auto;transform:none}
+.over .in{max-width:520px;width:100%;margin:0 auto;display:grid;gap:18px}
+.over .face .av{width:84px!important;height:84px!important;font-size:30px!important}
+.ph{width:84px;height:84px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:13px}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font:700 22px/1.2 "Barlow Condensed";color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:42px;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.err{color:var(--you);min-height:20px;margin:0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,160%);background:var(--gold);color:var(--deep);font-weight:700;padding:12px 18px;border-radius:999px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:90vw}
+.toast.on{transform:translate(-50%,0)}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>AmicaBet</h1><div class="score" aria-label="Balance"><b id="bal"></b><span>tokens</span></div></header>
+  <section class="challenge"><h2>Challenge a friend</h2><div class="opp" id="opp"></div></section>
+  <section><h3>Your move <em id="cnt"></em></h3><div class="lane" id="move"></div></section>
+  <section><h3>On the board</h3><div class="board" id="live"></div></section>
+  <section><h3>Final</h3><div class="board" id="done"></div></section>
+</div>
+<div class="over" id="over" role="dialog" aria-modal="true" aria-label="New bet"><div class="in" id="builder"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const d = { friendId: null, title: "", wager: 10 }; let err = "";
+  const line = (b) => {
+    const o = AB.other(b);
+    return `<div class="line st-${AB.stage(b)}"><span class="pair">${AB.avatar(AB.me, 32)}${AB.avatar(o, 32)}</span>
+      <div><div class="t">${AB.esc(b.title)}</div><small>${AB.label(b)} · ${b.ago}</small></div><div class="p">${b.wager * 2}</div>${actionsHTML(b) ? `<div class="acts" style="grid-column:1/-1">${actionsHTML(b)}</div>` : ""}</div>`;
+  };
+  function render(s) {
+    $("bal").textContent = s.balance;
+    const g = AB.groups();
+    $("opp").innerHTML = AB.friends.map((f) => `<button data-vs="${f.id}" aria-label="Challenge ${f.name}">${AB.avatar(f, 56)}${f.name}</button>`).join("");
+    $("cnt").textContent = g.move.length || ""; $("cnt").hidden = !g.move.length;
+    $("move").innerHTML = g.move.length ? g.move.map((b, i) => {
+      const o = AB.other(b);
+      return `<article class="vs" style="--i:${i}">
+        <div class="face"><div>${AB.avatar(AB.me, 56)}You</div><span class="coin">${b.wager * 2}<small>pool</small></span><div>${AB.avatar(o, 56)}${o.name}</div></div>
+        <div class="t">${AB.esc(b.title)}</div><div class="note">${AB.label(b)}</div>
+        <div class="acts">${actionsHTML(b)}</div></article>`;
+    }).join("") : `<div class="empty" style="flex:1">You're all caught up.</div>`;
+    const waiting = [...g.live, ...g.waiting];
+    $("live").innerHTML = waiting.map(line).join("") || `<div class="empty">Nothing running.</div>`;
+    $("done").innerHTML = g.done.map(line).join("");
+    $("toast").textContent = s.toast; $("toast").classList.toggle("on", !!s.toast);
+  }
+  function builder() {
+    const f = AB.byId[d.friendId];
+    $("builder").innerHTML = `
+      <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:30px">New bet</h2><button class="btn" data-close style="flex:none;margin-left:auto;padding:0 16px">Close</button></div>
+      <div class="face"><div>${AB.avatar(AB.me, 84)}You</div><span class="coin" id="pool">${d.wager * 2}<small>pool</small></span><div>${f ? AB.avatar(f, 84) + f.name : '<span class="ph">Pick</span>Opponent'}</div></div>
+      <div class="chips">${AB.friends.map((x) => `<button class="chip" aria-pressed="${d.friendId === x.id}" data-pick="${x.id}">${AB.avatar(x, 24)}${x.name}</button>`).join("")}</div>
+      <label for="title" class="cond" style="font-size:18px;font-weight:700">The bet</label>
+      <input type="text" id="title" maxlength="100" placeholder="Bears beat the Packers on Sunday" value="${AB.esc(d.title)}" autocomplete="off" style="margin-top:-10px">
+      <label for="w" class="cond" style="font-size:18px;font-weight:700">Wager each: <span id="wv">${d.wager}</span></label>
+      <input type="range" id="w" min="1" max="${Math.max(1, AB.state.balance)}" value="${d.wager}" style="margin-top:-12px">
+      <p class="err" role="alert">${err}</p>
+      <button class="btn pri" data-send style="min-height:54px;font-size:18px">${f ? "Send to " + f.name : "Send challenge"}</button>`;
+    $("title").oninput = (e) => (d.title = e.target.value);
+    $("w").oninput = (e) => { d.wager = +e.target.value; $("wv").textContent = d.wager; $("pool").innerHTML = `${d.wager * 2}<small>pool</small>`; };
+  }
+  const open = (on) => { $("over").classList.toggle("on", on); if (on) { err = ""; builder(); setTimeout(() => $("title").focus(), 50); } };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.vs) { Object.assign(d, { friendId: t.dataset.vs, title: "", wager: 10 }); open(true); }
+    if (t.dataset.close !== undefined) open(false);
+    if (t.dataset.pick) { d.friendId = t.dataset.pick; builder(); }
+    if (t.dataset.send !== undefined) { err = AB.create(d); if (err) builder(); else open(false); }
+  });
+  addEventListener("keydown", (e) => e.key === "Escape" && open(false));
+  AB.subscribe(render);
+  versionBar(3);
+}
+</script>
+</body>
+</html>
