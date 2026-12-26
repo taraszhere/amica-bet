@@ -422,3 +422,24 @@ and `DatabaseConfig`. The API stops at startup if one is missing:
 Make a key with
 `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048`.
 On startup the API runs the Flyway migrations, then listens on port 8080.
+
+**Local run**
+
+`compose.yaml` at the repo root runs the same three services on a
+developer's machine, as the "Run it locally" section of README.md
+describes:
+
+| Service    | Image                     | Open to the machine | Notes                                         |
+|------------|---------------------------|---------------------|-----------------------------------------------|
+| `postgres` | `postgres:17-alpine`      | no                  | data on the `postgres-data` volume            |
+| `api`      | `amicabet-service:latest` | no                  | built locally by sbt, never pulled            |
+| `gateway`  | `krakend:2.13`            | port 8080           | mounts `gateway/` read only                   |
+
+- The API starts once PostgreSQL is healthy (`pg_isready`), and KrakenD
+  starts once the API is healthy (it answers `/.well-known/jwks.json`,
+  so the migrations have run).
+- `DB_PASSWORD` and `JWT_PRIVATE_KEY` come from a `.env` file that each
+  developer makes once with `openssl`. Git ignores it. The database
+  user and name are fixed to `amicabet`.
+- The production file on the Oracle VM will add the Cloudflare Tunnel
+  and take its secrets from the VM, not from fixed values.

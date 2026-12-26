@@ -38,4 +38,5 @@ docker run --rm -p 8080:8080 -v "$PWD/gateway:/etc/krakend:ro" krakend:2.13 \
 ```
 
 KrakenD needs the API at `http://api:8080`, so in practice it runs in
-the same Docker Compose network as the API.
+the same Docker Compose network as the API. `compose.yaml` at the repo
+root does that: see "Run it locally" in the main README.md.
