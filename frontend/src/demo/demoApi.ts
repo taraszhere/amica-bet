@@ -105,9 +105,15 @@ export function createDemoApi(state: DemoState): AmicaApi {
   let balance = state === "long" ? 128450 : 82;
   const friends = state === "long" ? [person(7, "Bartholomew Alessandro Fitzgerald-Montgomery III"), person(8, "Anna-Sofia Kowalczyk-Lindqvist"), jake, luca, priya, marco] : [jake, luca, priya, marco, dev, sam];
   let bets: Bet[] = state === "empty" ? [] : state === "long" ? longBets() : sampleBets();
-  let failNextList = state === "error";
+  // In the error state, each list call fails once, then "Try again" works.
+  const failed = new Set<string>();
+  const failOnce = (call: string) => {
+    if (state !== "error" || failed.has(call)) return;
+    failed.add(call);
+    throw new ApiError("UnknownError", "The server didn't answer.");
+  };
   let requests: Bettor[] = state === "empty" ? [] : [nora];
-  let friendList = friends;
+  let friendList = state === "empty" ? [] : friends;
 
   const find = (id: string) => {
     const bet = bets.find((b) => b.id === id);
@@ -131,13 +137,18 @@ export function createDemoApi(state: DemoState): AmicaApi {
       return friendList;
     },
 
-    async register(_email, displayName) {
+    async register(email, displayName) {
+      if (state === "loading") return never();
       await wait(500);
+      failOnce("register");
+      if (directory[email.trim().toLowerCase()]) throw new ApiError("EmailTaken", "An account with this email already exists.");
       return { id: me.id, displayName };
     },
 
     async login(email, password) {
+      if (state === "loading") return never();
       await wait(500);
+      failOnce("login");
       if (password.length < 8 || !email.includes("@")) throw new ApiError("Unauthorized", "Wrong email or password.");
     },
 
@@ -148,7 +159,8 @@ export function createDemoApi(state: DemoState): AmicaApi {
     async getMyStats() {
       if (state === "loading") return never();
       await wait(500);
-      return state === "empty" ? emptyStats : sampleStats([jake, luca, priya, marco]);
+      failOnce("getMyStats");
+      return state === "empty" ? emptyStats : sampleStats(friends.slice(0, 4));
     },
 
     async getBettorStats(bettorId) {
@@ -173,6 +185,7 @@ export function createDemoApi(state: DemoState): AmicaApi {
     async listFriendRequests() {
       if (state === "loading") return never();
       await wait(450);
+      failOnce("listFriendRequests");
       return requests;
     },
 
@@ -187,16 +200,14 @@ export function createDemoApi(state: DemoState): AmicaApi {
     async getBet(betId) {
       if (state === "loading") return never();
       await wait(400);
+      failOnce("getBet");
       return { ...find(betId) };
     },
 
     async listMyBets() {
       if (state === "loading") return never();
       await wait(600);
-      if (failNextList) {
-        failNextList = false; // "Try again" works the second time.
-        throw new ApiError("UnknownError", "The server didn't answer.");
-      }
+      failOnce("listMyBets");
       return bets.map((b) => ({ ...b }));
     },
 

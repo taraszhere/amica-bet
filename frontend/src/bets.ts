@@ -35,6 +35,11 @@ export function needsMe(stage: Stage): boolean {
   return stage === "answer" || stage === "vote";
 }
 
+/** "1 token", "20 tokens". */
+export function tokens(n: number): string {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? "token" : "tokens"}`;
+}
+
 /** First word of a display name, for short lines like "Jake won". */
 export function firstName(bettor: Bettor): string {
   return bettor.displayName.trim().split(/\s+/)[0];
@@ -53,7 +58,7 @@ export function statusLine(bet: Bet, me: BettorId): string {
     case "sent": return `Waiting for ${name} to accept`;
     case "vote": return "Your vote: who won?";
     case "voted": return `You voted. Waiting on ${name}`;
-    case "won": return `You won ${bet.wager * 2} tokens`;
+    case "won": return `You won ${tokens(bet.wager * 2)}`;
     case "lost": return `${name} won`;
     case "void": return "Votes didn't match. Wagers back";
     case "rejected": return `${name} said no`;

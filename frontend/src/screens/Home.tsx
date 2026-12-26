@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "../app/shell";
 import { ApiError, type Bet, type Bettor, type BettorId } from "../api/types";
-import { emptyLine, needsMe, otherSide, stageOf, tabsOf, type Tab } from "../bets";
+import { emptyLine, needsMe, otherSide, stageOf, tabsOf, tokens, type Tab } from "../bets";
 import { Avatar } from "../components/Avatar";
 import { BetCard } from "../components/BetCard";
 import { PlusIcon, RetryIcon } from "../components/Icons";
@@ -72,7 +72,7 @@ export function Home() {
 
   const onAnswer = (bet: Bet, answer: "accept" | "reject") =>
     act(bet, () => api.answerBet(bet.id, answer), (b) =>
-      answer === "accept" ? `Bet on. ${b.wager} tokens held from each of you` : `You passed on ${otherSide(b, me).displayName}'s bet`);
+      answer === "accept" ? `Bet on. ${tokens(b.wager)} held from each of you` : `You passed on ${otherSide(b, me).displayName}'s bet`);
 
   const onVote = (bet: Bet, winnerId: BettorId) =>
     act(bet, () => api.vote(bet.id, winnerId), (b) => `Vote in. Waiting on ${otherSide(b, me).displayName}`);
@@ -132,7 +132,9 @@ export function Home() {
           <section className="state">
             <h2>No bets yet</h2>
             <p>Challenge a friend to something you both care about. They accept, you both vote, the winner takes the pool.</p>
-            <button className="btn primary" onClick={() => openNewBet(friendFilter ?? undefined)}>Make your first bet</button>
+            {friends.length > 0
+              ? <button className="btn primary" onClick={() => openNewBet(friendFilter ?? undefined)}>Make your first bet</button>
+              : <a className="btn primary" href="#friends">Add a friend first</a>}
           </section>
         )}
 

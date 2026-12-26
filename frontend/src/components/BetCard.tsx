@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Bet, BettorId } from "../api/types";
-import { firstName, otherSide, sidesLine, stageOf, statusLine, timeAgo } from "../bets";
+import { firstName, otherSide, sidesLine, stageOf, statusLine, timeAgo, tokens } from "../bets";
 import { Avatar } from "./Avatar";
 
 interface Props {
@@ -44,7 +44,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
       )}
 
       <div className="row meta">
-        <span className="pool num">{bet.wager} each · pool {bet.wager * 2}</span>
+        <span className="pool num">{tokens(bet.wager)} each · pool {bet.wager * 2}</span>
         <span className="status"><span className="dot" aria-hidden="true" /><span className="truncate">{statusLine(bet, me)}</span></span>
       </div>
 

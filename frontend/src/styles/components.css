@@ -12,6 +12,7 @@
 
 /* Buttons */
 .btn {
+  text-decoration: none;
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
   min-height: 46px; padding: 0 var(--space-md);
   border-radius: var(--radius-md); border: 1px solid var(--line);
@@ -143,7 +144,7 @@ textarea::placeholder { color: var(--ink-muted); font-weight: 500; }
 /* Toast */
 .toast {
   position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 30;
-  max-width: min(90vw, 420px); padding: 11px var(--space-md); border-radius: var(--radius-md);
+  width: max-content; max-width: min(90vw, 420px); padding: 11px var(--space-md); border-radius: var(--radius-md);
   background: var(--ink); color: var(--card); font-weight: 600; font-size: 0.90625rem;
   transform: translate(-50%, -160%); transition: transform var(--dur-base) var(--ease-out);
 }
