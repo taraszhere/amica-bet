@@ -1,0 +1,60 @@
+// What a bet means for the person looking at it.
+import type { Bet, Bettor, BettorId } from "./api/types";
+
+export type Stage = "answer" | "sent" | "vote" | "voted" | "won" | "lost" | "void" | "rejected";
+export type Tab = "move" | "live" | "waiting" | "done";
+
+export function otherSide(bet: Bet, me: BettorId): Bettor {
+  return bet.creator.id === me ? bet.opponent : bet.creator;
+}
+
+export function stageOf(bet: Bet, me: BettorId): Stage {
+  switch (bet.status) {
+    case "pending":
+      return bet.opponent.id === me ? "answer" : "sent";
+    case "active":
+      return bet.myVote ? "voted" : "vote";
+    case "settled":
+      return bet.winnerId === me ? "won" : "lost";
+    default:
+      return bet.status;
+  }
+}
+
+export function tabOf(stage: Stage): Tab {
+  if (stage === "answer") return "move";
+  if (stage === "vote" || stage === "voted") return "live";
+  if (stage === "sent") return "waiting";
+  return "done";
+}
+
+export function statusLine(bet: Bet, me: BettorId): string {
+  const name = otherSide(bet, me).displayName;
+  switch (stageOf(bet, me)) {
+    case "answer": return `${name} challenged you`;
+    case "sent": return `Waiting for ${name} to accept`;
+    case "vote": return "Live. Vote when it's decided";
+    case "voted": return `You voted. Waiting on ${name}`;
+    case "won": return `You won ${bet.wager * 2} tokens`;
+    case "lost": return `${name} won`;
+    case "void": return "Votes didn't match. Wagers back";
+    case "rejected": return `${name} said no`;
+  }
+}
+
+export function timeAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "yesterday" : `${days} d`;
+}
+
+export const emptyLine: Record<Tab, string> = {
+  move: "Nothing waiting on you.",
+  live: "No live bets right now.",
+  waiting: "No challenges waiting for an answer.",
+  done: "Finished bets show up here.",
+};

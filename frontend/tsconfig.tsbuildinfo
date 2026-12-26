@@ -1,0 +1,1 @@
+{"root":["./src/bets.ts","./src/main.tsx","./src/api/types.ts","./src/components/Avatar.tsx","./src/components/BetCard.tsx","./src/components/Icons.tsx","./src/components/NewBetSheet.tsx","./src/components/Skeletons.tsx","./src/demo/demoApi.ts","./src/screens/Home.tsx","./vite.config.ts"],"version":"5.8.3"}
