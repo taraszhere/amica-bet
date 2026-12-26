@@ -20,12 +20,6 @@ case class SharedResources(
     session: Resource[IO, Session[IO]],
 )
 
-/**
- * Starts one PostgreSQL container for the whole test run, applies the Flyway migrations from
- * modules/service, and runs the amicabet-service:latest image against that same database.
- * Shares a Skunk client, an HTTP client and the service address with every suite through weaver's
- * global resources.
- */
 object SharedResources extends GlobalResource:
 
   given Meter[IO]  = Meter.noop
@@ -34,10 +28,9 @@ object SharedResources extends GlobalResource:
   def sharedResources(global: GlobalWrite): Resource[IO, Unit] =
     for
       network <- Resource.fromAutoCloseable(IO(Network.newNetwork()))
-      (_, host, username, password, mappedPort, databaseName) <-
+      (host, username, password, mappedPort, databaseName) <-
         PgContainer.makeR(network).map: pgContainer =>
           (
-            pgContainer.jdbcUrl,
             pgContainer.host,
             pgContainer.username,
             pgContainer.password,

@@ -61,7 +61,7 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("login sets a JWT cookie that the JWKS key verifies, with the bettor id in sub") {
-    case SharedResources(auth, session) =>
+    case SharedResources(auth, _) =>
       val email = newEmail
       for
         registered <- auth.register(email, DisplayName("Ana"), password)
@@ -79,7 +79,7 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
       )
   }
 
-  test("login ignores the case of the email") { case SharedResources(auth, session) =>
+  test("login ignores the case of the email") { case SharedResources(auth, _) =>
     val email = Email(s"Ana-${UUID.randomUUID()}@Example.com")
     for
       _     <- auth.register(email, DisplayName("Ana"), password)
@@ -88,7 +88,7 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("login with a wrong password fails with Unauthorized") {
-    case SharedResources(auth, session) =>
+    case SharedResources(auth, _) =>
       val email = newEmail
       for
         _     <- auth.register(email, DisplayName("Ana"), password)
@@ -97,13 +97,13 @@ class AuthSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("login with an unknown email fails with Unauthorized") {
-    case SharedResources(auth, session) =>
+    case SharedResources(auth, _) =>
       auth.login(newEmail, password).attempt.map { login =>
         matches(login) { case Left(_: Unauthorized) => success }
       }
   }
 
-  test("logout clears the JWT cookie") { case SharedResources(auth, session) =>
+  test("logout clears the JWT cookie") { case SharedResources(auth, _) =>
     auth.logout().map { logout =>
       expect(logout.setCookie.startsWith("amicabet_token=; Max-Age=0"))
     }

@@ -7,6 +7,7 @@ import cats.effect.IO
 import cats.effect.Resource
 import com.dimafeng.testcontainers.GenericContainer
 import org.testcontainers.containers.Network
+import org.testcontainers.containers.output.OutputFrame
 import org.testcontainers.containers.wait.strategy.Wait
 
 object ServiceContainer:
@@ -34,11 +35,20 @@ object ServiceContainer:
           ),
           // Ready once migrations ran and the server answers
           waitStrategy = Wait.forHttp("/.well-known/jwks.json").forPort(port),
-        ).configure(_.setNetwork(network))
+        )
+          .configure { c =>
+            c.setNetwork(network)
+            c.withLogConsumer(printLogLine)
+            ()
+          }
         container.start()
         container
       }
     )(container => IO.blocking(container.stop()))
+
+  /** Prints each line the service logs, so a failed start shows its real error in the test output. */
+  private def printLogLine(frame: OutputFrame): Unit =
+    println(s"[service] ${frame.getUtf8StringWithoutLineEnding}")
 
   /** A fresh RSA key in PKCS#8 PEM format, as the service expects in JWT_PRIVATE_KEY. */
   private def privateKeyPem(): String =
