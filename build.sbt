@@ -84,6 +84,7 @@ lazy val integrationTest = module("integration-test")
       Dependency.skunk,
       Dependency.flywayCore,
       Dependency.http4sClient,
+      Dependency.http4sEmberClient,
       Dependency.nimbusJoseJwt,
       Dependency.weaverCats,
       Dependency.testcontainers,

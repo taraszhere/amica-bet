@@ -11,6 +11,7 @@ object Dependency {
   val http4sCore        = "org.http4s"    %% "http4s-core"                % Version.http4s
   val http4sServer      = "org.http4s"    %% "http4s-server"              % Version.http4s
   val http4sClient      = "org.http4s"    %% "http4s-client"              % Version.http4s
+  val http4sEmberClient = "org.http4s"    %% "http4s-ember-client"        % Version.http4s
   val http4sEmberServer = "org.http4s"    %% "http4s-ember-server"        % Version.http4s
   val skunk             = "org.tpolecat"  %% "skunk-core"                 % Version.skunk
   val twiddlesCore      = "org.typelevel" %% "twiddles-core"              % Version.twiddles
