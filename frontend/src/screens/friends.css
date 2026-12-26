@@ -1,0 +1,96 @@
+/* Friends screen. Values come only from tokens.css (DESIGN.md).
+   This file loads before components.css, so overrides of shared classes (.screen, .card, .btn)
+   use two classes to win. */
+
+.screen.friends { gap: var(--space-lg); }
+.friends-section { display: grid; gap: var(--space-sm); }
+.friends-heading { display: flex; align-items: center; gap: var(--space-xs); margin: 0; }
+.friends-count { color: var(--ink-muted); font-weight: 600; }
+
+/* Coral count: requests wait on the user (One Warm Color Rule). Ink text on coral, 6.47:1. */
+.count-badge {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill); background: var(--coral); color: var(--ink); font: var(--text-micro);
+}
+
+/* One column on phones; two from 900px, like the Home feed. */
+.friends-grid { display: grid; gap: var(--space-sm); }
+@media (min-width: 900px) { .friends-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
+/* A person: avatar, then name over a muted line. Shared by every card here. */
+.person { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.person-text { display: grid; gap: var(--space-2xs); min-width: 0; flex: 1; }
+.person-name { font: var(--text-body); font-weight: 700; }
+.person-sub { font: var(--text-label); color: var(--ink-muted); overflow-wrap: anywhere; }
+.person-sub b { color: var(--ink); font-weight: 700; }
+
+/* Coral ring with a card-colored gap, the request version of the friend row's ring. */
+.ring-hot { flex: none; display: inline-grid; padding: 2.5px; border-radius: 50%; background: var(--coral); }
+.ring-hot > .avatar { border: 2.5px solid var(--card); box-sizing: content-box; }
+
+.request-actions { gap: var(--space-xs); }
+/* Desktop: one request per line, answers on the right, so a single request doesn't leave a hole. */
+@media (min-width: 900px) {
+  .card.request { grid-template-columns: minmax(0, 1fr) 320px; align-items: center; }
+}
+
+/* Friend card: person on the left, Challenge on the right. */
+.card.friend-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); }
+.friend-card .challenge { flex: none; padding: 0 var(--space-sm); }
+.stats-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2xs); }
+.stats-line > span { white-space: nowrap; }
+.sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-muted); }
+
+/* Add a friend */
+.card.add-friend { gap: var(--space-md); }
+.add-title { margin: 0; font: var(--text-headline); letter-spacing: -0.01em; }
+.add-hint { margin: var(--space-2xs) 0 0; font: var(--text-label); color: var(--ink-muted); }
+.add-form { display: grid; gap: var(--space-xs); }
+.field-label { font: var(--text-label); font-weight: 600; }
+.add-row { display: flex; gap: var(--space-xs); }
+.field {
+  flex: 1; min-height: 46px; padding: 0 var(--space-md);
+  border: 1px solid transparent; border-radius: var(--radius-md); background: var(--mist);
+  font: var(--text-body); color: var(--ink);
+  transition: border-color var(--dur-fast);
+}
+.field::placeholder { color: var(--ink-muted); }
+.field:focus { outline: none; border-color: var(--periwinkle); }
+.field:focus-visible { outline: 2.5px solid var(--periwinkle); outline-offset: 2px; }
+.field[aria-invalid="true"] { border-color: var(--coral-deep); }
+.add-row .find { flex: none; min-width: 88px; }
+.add-message { margin: 0; font: var(--text-label); font-weight: 600; color: var(--coral-deep); }
+#add-result:empty { display: none; }
+
+.found {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm); border-radius: var(--radius-md); background: var(--mist);
+}
+.found .found-btn { flex: none; }
+.sent-mark {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--periwinkle-wash); color: var(--periwinkle-deep);
+}
+.found + .add-message { margin-top: var(--space-xs); }
+
+/* Empty and error, inside the friends section. */
+.card.friends-state { justify-items: center; text-align: center; gap: var(--space-sm); padding: var(--space-xl) var(--space-md); }
+.friends-state h3 { margin: 0; font: var(--text-headline); letter-spacing: -0.01em; }
+.friends-state p { margin: 0; max-width: 40ch; color: var(--ink-muted); }
+.friends-state .btn { flex: none; min-width: 200px; }
+
+/* Desktop: title on the left, form and result on the right, so the wide card has no empty half. */
+@media (min-width: 900px) {
+  .card.add-friend { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: var(--space-lg); align-items: start; }
+  #add-result { grid-column: 2; }
+}
+
+.requests-list { display: grid; gap: var(--space-sm); }
+
+/* When the name column is too narrow for one stats line (phones), every card stacks the two
+   numbers the same way, instead of some rows wrapping with a stray dot. */
+.friend-card .person-text { container-type: inline-size; }
+@container (max-width: 170px) {
+  .stats-line { flex-direction: column; align-items: flex-start; }
+  .stats-line .sep { display: none; }
+}
