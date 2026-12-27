@@ -46,7 +46,7 @@ web app with only what two people need to bet.
 | KrakenD gateway config                                 | Done        |
 | Docker Compose: PostgreSQL, API and KrakenD            | Done        |
 | FriendService: search, requests, friends               | Done        |
-| BetService and StatsService                            | Next        |
+| BetService and StatsService                            | Done        |
 | Design system (DESIGN.md) and main screen             | Done        |
 | Other frontend screens (on sample data for now)        | Done        |
 | Deployment                                             | Planned     |

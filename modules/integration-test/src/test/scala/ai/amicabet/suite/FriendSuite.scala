@@ -24,7 +24,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
     global.getOrFailR[SharedResources]()
 
   test("search finds a bettor by email, whatever the case of the email") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana    <- register(auth, "Ana")
         caller <- register(auth, "Ben")
@@ -33,7 +33,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("search for an unknown email fails with NotFound") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         caller <- register(auth, "Ben")
         search <- friends.searchBettor(caller.id, newEmail).attempt
@@ -41,7 +41,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("a sent request shows only in the receiver's list, and is stored as sent by the caller") {
-    case SharedResources(auth, friends, session) =>
+    case SharedResources(auth, friends, session, _, _) =>
       val select = sql"""
         SELECT status
         FROM friend_request
@@ -65,7 +65,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("sending a request to an unknown bettor fails with NotFound") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana  <- register(auth, "Ana")
         send <- friends.sendFriendRequest(ana.id, BettorId(UUID.randomUUID())).attempt
@@ -73,7 +73,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("sending a request to yourself fails with NotFound") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana  <- register(auth, "Ana")
         send <- friends.sendFriendRequest(ana.id, ana.id).attempt
@@ -81,7 +81,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("after an accept, both bettors see each other as friends") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana          <- register(auth, "Ana")
         ben          <- register(auth, "Ben")
@@ -97,7 +97,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
       )
   }
 
-  test("friends are listed by display name") { case SharedResources(auth, friends, _) =>
+  test("friends are listed by display name") { case SharedResources(auth, friends, _, _, _) =>
     for
       ana  <- register(auth, "Ana")
       cleo <- register(auth, "Cleo")
@@ -111,7 +111,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("after a reject, nobody is friends and a new request stays rejected") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana          <- register(auth, "Ana")
         ben          <- register(auth, "Ben")
@@ -129,7 +129,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("answering when there is no request fails with NotFound and makes no friends") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana         <- register(auth, "Ana")
         ben         <- register(auth, "Ben")
@@ -139,19 +139,20 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
         matches(answer) { case Left(_: NotFound) => success }
   }
 
-  test("the sender cannot accept their own request") { case SharedResources(auth, friends, _) =>
-    for
-      ana         <- register(auth, "Ana")
-      ben         <- register(auth, "Ben")
-      _           <- friends.sendFriendRequest(ana.id, ben.id)
-      answer      <- friends.answerFriendRequest(ana.id, ben.id, Answer.ACCEPT).attempt
-      anasFriends <- friends.listFriends(ana.id)
-    yield expect(anasFriends.friends.isEmpty) and
-      matches(answer) { case Left(_: NotFound) => success }
+  test("the sender cannot accept their own request") {
+    case SharedResources(auth, friends, _, _, _) =>
+      for
+        ana         <- register(auth, "Ana")
+        ben         <- register(auth, "Ben")
+        _           <- friends.sendFriendRequest(ana.id, ben.id)
+        answer      <- friends.answerFriendRequest(ana.id, ben.id, Answer.ACCEPT).attempt
+        anasFriends <- friends.listFriends(ana.id)
+      yield expect(anasFriends.friends.isEmpty) and
+        matches(answer) { case Left(_: NotFound) => success }
   }
 
   test("a request that was answered cannot be answered again") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana         <- register(auth, "Ana")
         ben         <- register(auth, "Ben")
@@ -164,7 +165,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   }
 
   test("sending again after an accept keeps the friendship") {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana          <- register(auth, "Ana")
         ben          <- register(auth, "Ben")
@@ -185,7 +186,7 @@ class FriendSuite(global: GlobalRead) extends IOSuite:
   test(
     "a request back to a pending sender adds nothing, and the first request can still be accepted"
   ) {
-    case SharedResources(auth, friends, _) =>
+    case SharedResources(auth, friends, _, _, _) =>
       for
         ana          <- register(auth, "Ana")
         ben          <- register(auth, "Ben")

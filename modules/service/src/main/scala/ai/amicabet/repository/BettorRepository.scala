@@ -2,7 +2,9 @@ package ai.amicabet.repository
 
 import java.util.UUID
 
+import ai.amicabet.repository.Codecs.bettorId
 import ai.amicabet.util.Credentials
+import amicabet.common.BettorId
 import cats.effect.Resource
 import cats.effect.Sync
 import cats.syntax.all.*
@@ -18,6 +20,9 @@ trait BettorRepository[F[_]]:
 
   def findCredentials(email: String): F[Option[Credentials]]
 
+  /** The tokens the bettor has now. Wagers of active bets are already taken out. */
+  def balance(id: BettorId): F[Int]
+
 object BettorRepository:
 
   def make[F[_]: Sync](session: Resource[F, Session[F]]): BettorRepository[F] =
@@ -32,6 +37,9 @@ object BettorRepository:
       def findCredentials(email: String): F[Option[Credentials]] =
         session.use(_.option(selectCredentials)(email))
 
+      def balance(id: BettorId): F[Int] =
+        session.use(_.unique(selectBalance)(id))
+
   // ON CONFLICT DO NOTHING inserts no row when the email is already taken
   private val insert: Command[(UUID, String, String, String)] = sql"""
     INSERT INTO bettor (id, email, display_name, password_hash)
@@ -44,3 +52,9 @@ object BettorRepository:
     FROM bettor
     WHERE email = $text
   """.query(uuid *: text).to[Credentials]
+
+  private val selectBalance: Query[BettorId, Int] = sql"""
+    SELECT balance
+    FROM bettor
+    WHERE id = $bettorId
+  """.query(int4)

@@ -52,7 +52,7 @@ Every diamond in the diagram is also a table. That gives six tables:
 - The opponent of a bet must be a friend of the creator.
 - A new bettor starts with a balance of 100 tokens.
 
-**Stats** (calculated with queries, not stored)
+**Stats** (calculated from the bettor's bets on each call, not stored)
 
 - played: finished bets of the bettor
 - won: bets where the bettor got the pool
@@ -94,8 +94,22 @@ Rules:
 - The creator needs a balance of at least the wager to create a bet.
 - On accept, both balances must cover the wager. The app takes the
   wager from both players in one database transaction.
-- Each player votes once, and only while the bet is active.
+- Only the opponent answers, and only while the bet is pending.
+- Each player votes once, and only while the bet is active. The vote
+  names one of the two players as the winner.
 - After the second vote, the app settles the bet in one transaction.
+- Only the two players can see a bet. For anybody else it does not
+  exist, so they get NotFound, also when they try to answer or vote.
+
+Two requests at the same time cannot move tokens twice:
+
+- Answer and vote first lock the bet row (`SELECT ... FOR UPDATE`),
+  so a second answer or vote on the same bet waits, then sees the
+  new status.
+- Accept takes the wager with one `UPDATE bettor ... WHERE balance >= wager`
+  for both players. If fewer than 2 rows change, the transaction rolls
+  back and the answer fails with InsufficientBalance.
+- `CHECK (balance >= 0)` on `bettor` is the last guard.
 
 ## 4. API
 
@@ -155,7 +169,7 @@ integer Wager
 amica-bet/
 ├── smithy/             Smithy files and Smithy4s code generation
 ├── modules/
-│   ├── domain/            pure rules: bet states, settle, stats
+│   ├── domain/            pure rules: the stats math
 │   ├── service/           http4s routes, database access, config, main
 │   └── integration-test/  tests against the service's Docker image and a real database
 ├── frontend/           TypeScript app (not an sbt module)
@@ -186,9 +200,11 @@ one for each area, for example `BettorRepository[F]` and
 `BetRepository[F]`. The service code gets them as parameters, so a
 unit test can pass a fake.
 
-The domain module holds the rules that decide tokens, for example
-"two votes agree, so the winner gets 2 x wager". These rules have no
-effects, so unit tests for them are fast and simple.
+The domain module holds the stats math (`StatsMath`): Wilson lower
+bound, chance of being better than a coin flip, effective friends,
+streaks and drawdown. It has no effects, so unit tests for it are fast
+and simple. The rules that move tokens (hold the wager, settle, void)
+stay in `BetServiceImpl`, next to the transaction they run in.
 
 ## 6. Persistence
 
@@ -352,9 +368,11 @@ KrakenD Community Edition is the gateway. It is open source and free
 **Unit tests**
 
 - Library: weaver (weaver-cats).
-- The domain rules get the most tests: every bet state change, the
-  settle rule (agree, disagree), and the stats math.
-- Service tests use small in-memory fakes of the repository traits.
+- `sbt test` runs the unit tests of `domain` and `service`, never the
+  integration tests.
+- Unit tests cover the stats math. Bet state changes, settling and
+  every money move are tested end to end in the integration tests,
+  because they depend on the database transaction.
 
 **Integration tests**
 
