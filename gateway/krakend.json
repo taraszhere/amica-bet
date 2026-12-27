@@ -264,6 +264,28 @@
       }
     },
     {
+      "endpoint": "/bets/{betId}/cancel",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": ["Content-Type", "X-Bettor-Id"],
+      "backend": [
+        {
+          "url_pattern": "/bets/{betId}/cancel",
+          "encoding": "no-op"
+        }
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://api:8080/.well-known/jwks.json",
+          "disable_jwk_security": true,
+          "cache": true,
+          "cookie_key": "amicabet_token",
+          "propagate_claims": [["sub", "X-Bettor-Id"]]
+        }
+      }
+    },
+    {
       "endpoint": "/bets/{betId}/votes",
       "method": "POST",
       "output_encoding": "no-op",

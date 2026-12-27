@@ -71,6 +71,23 @@ final class BetServiceImpl(
     change *> findBet(betId, callerId).map(AnswerBetOutput(_))
 
   /**
+   * HTTP PUT /bets/{betId}/cancel: only the creator cancels, and only while the bet is pending.
+   * The creator gets the wager back.
+   */
+  def cancelBet(callerId: BettorId, betId: BetId): IO[CancelBetOutput] =
+    val change = bets.transact { tx =>
+      for
+        bet <- lockBet(tx, betId, callerId)
+        _   <- IO.raiseUnless(bet.creatorId == callerId)(betNotFound)
+        _ <-
+          IO.raiseUnless(bet.status == BetStatus.PENDING)(BetNotPending("The bet is not pending"))
+        _ <- tx.move(callerId, betId, bet.wager.value, TokenReason.Refund)
+        _ <- tx.setStatus(betId, BetStatus.CANCELLED)
+      yield ()
+    }
+    change *> findBet(betId, callerId).map(CancelBetOutput(_))
+
+  /**
    * HTTP POST /bets/{betId}/votes: each player names the winner once. The second vote settles the
    * bet (the winner gets both wagers) or makes it void (each player gets their wager back).
    */

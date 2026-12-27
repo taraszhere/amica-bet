@@ -56,6 +56,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bets/{betId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description The creator takes back a bet that the opponent has not answered yet.
+         *     The bet becomes cancelled, and the creator gets the wager back.
+         */
+        put: operations["CancelBet"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bets/{betId}/votes": {
         parameters: {
             query?: never;
@@ -123,11 +143,14 @@ export interface components {
             message: string;
         };
         /** @enum {string} */
-        BetStatus: "pending" | "rejected" | "active" | "settled" | "void";
+        BetStatus: "pending" | "rejected" | "cancelled" | "active" | "settled" | "void";
         /** @description The public view of a bettor: id and display name only. */
         Bettor: {
             id: string;
             displayName: string;
+        };
+        CancelBetResponseContent: {
+            bet: components["schemas"]["Bet"];
         };
         /**
          * @description Adds the id of the calling bettor. KrakenD sets the X-Bettor-Id header from the JWT,
@@ -352,6 +375,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BetNotPendingResponseContent"] | components["schemas"]["InsufficientBalanceResponseContent"];
+                };
+            };
+            /** @description UnknownError 500 response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnknownErrorResponseContent"];
+                };
+            };
+        };
+    };
+    CancelBet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                betId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CancelBet 200 response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelBetResponseContent"];
+                };
+            };
+            /** @description NotFound 404 response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundResponseContent"];
+                };
+            };
+            /** @description BetNotPending 409 response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetNotPendingResponseContent"];
                 };
             };
             /** @description UnknownError 500 response */
