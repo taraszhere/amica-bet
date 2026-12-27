@@ -1,9 +1,9 @@
 package ai.amicabet.service
 
+import ai.amicabet.domain.LockedBet
 import ai.amicabet.repository.BetRepository
 import ai.amicabet.repository.BetTransaction
 import ai.amicabet.repository.FriendRepository
-import ai.amicabet.repository.LockedBet
 import ai.amicabet.repository.TokenReason
 import amicabet.common.*
 import amicabet.service.*

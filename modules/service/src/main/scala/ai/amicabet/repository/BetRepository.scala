@@ -1,5 +1,6 @@
 package ai.amicabet.repository
 
+import ai.amicabet.domain.LockedBet
 import ai.amicabet.repository.Codecs.*
 import amicabet.common.*
 import amicabet.service.*
@@ -10,15 +11,6 @@ import skunk.*
 import skunk.codec.all.*
 import skunk.data.Completion
 import skunk.implicits.*
-
-/** The status, wager and players of a bet, read with a lock on the bet row. */
-final case class LockedBet(
-    status: BetStatus,
-    wager: Wager,
-    creatorId: BettorId,
-    opponentId: BettorId,
-):
-  def players: List[BettorId] = List(creatorId, opponentId)
 
 /** Why a bettor's balance changed. Stored in token_transaction.reason. */
 enum TokenReason(val value: String):

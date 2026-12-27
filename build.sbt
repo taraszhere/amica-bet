@@ -25,8 +25,12 @@ lazy val smithy = (project in file("smithy"))
 lazy val domain = module("domain")
   .dependsOn(smithy)
   .settings(
-    name                                        := "amicabet-domain",
-    libraryDependencies += Dependency.weaverCats % Test,
+    name := "amicabet-domain",
+    libraryDependencies ++= Seq(
+      // The same version as the codegen plugin in project/plugins.sbt
+      "com.disneystreaming.smithy4s" %% "smithy4s-core" % smithy4sVersion.value,
+      Dependency.weaverCats           % Test,
+    ),
   )
 
 lazy val service = module("service")
