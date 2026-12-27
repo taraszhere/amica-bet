@@ -195,6 +195,13 @@ structure Streak {
     length: Integer
 }
 
+/// How a settled or void bet ended for one player.
+enum BetResult {
+    WIN = "win"
+    LOSS = "loss"
+    VOID = "void"
+}
+
 enum StreakResult {
     WIN = "win"
     LOSS = "loss"

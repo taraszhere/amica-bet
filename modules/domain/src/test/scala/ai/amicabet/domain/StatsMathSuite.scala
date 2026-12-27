@@ -1,7 +1,7 @@
 package ai.amicabet.domain
 
-import ai.amicabet.domain.Result.*
 import ai.amicabet.domain.StatsMath.*
+import amicabet.service.BetResult.*
 import weaver.FunSuite
 
 object StatsMathSuite extends FunSuite:
@@ -41,19 +41,19 @@ object StatsMathSuite extends FunSuite:
   }
 
   test("streaks skip void bets") {
-    val results = List(Win, Win, Loss, Win, Void, Win, Win, Loss, Loss)
+    val results = List(WIN, WIN, LOSS, WIN, VOID, WIN, WIN, LOSS, LOSS)
     expect.all(
-      currentStreak(results) == Some((Loss, 2)),
-      currentStreak(List(Loss, Win, Void)) == Some((Win, 1)),
-      longestStreak(results, Win) == 3,
-      longestStreak(results, Loss) == 2,
+      currentStreak(results) == Some((LOSS, 2)),
+      currentStreak(List(LOSS, WIN, VOID)) == Some((WIN, 1)),
+      longestStreak(results, WIN) == 3,
+      longestStreak(results, LOSS) == 2,
     )
   }
 
   test("streaks with no decided bets") {
     expect.all(
-      currentStreak(List(Void)).isEmpty,
-      longestStreak(Nil, Win) == 0,
+      currentStreak(List(VOID)).isEmpty,
+      longestStreak(Nil, WIN) == 0,
     )
   }
 

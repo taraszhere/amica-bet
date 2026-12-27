@@ -23,6 +23,7 @@ lazy val smithy = (project in file("smithy"))
   )
 
 lazy val domain = module("domain")
+  .dependsOn(smithy)
   .settings(
     name                                        := "amicabet-domain",
     libraryDependencies += Dependency.weaverCats % Test,

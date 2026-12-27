@@ -191,7 +191,7 @@ amica-bet/
 | Module           | Depends on     | Holds                                               |
 |------------------|----------------|-----------------------------------------------------|
 | smithy           | -              | .smithy files and the generated Scala code          |
-| domain           | -              | plain Scala: no http, no database, no effects       |
+| domain           | smithy         | plain Scala on the Smithy types: no http, no database, no effects |
 | service          | smithy, domain | service implementations, repositories, config, main |
 | integration-test | service        | end-to-end tests against the Docker image           |
 

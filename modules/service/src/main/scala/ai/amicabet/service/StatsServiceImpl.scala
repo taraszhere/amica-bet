@@ -1,6 +1,5 @@
 package ai.amicabet.service
 
-import ai.amicabet.domain.Result
 import ai.amicabet.domain.StatsMath
 import ai.amicabet.repository.BetRepository
 import ai.amicabet.repository.BettorRepository
@@ -39,14 +38,14 @@ final class StatsServiceImpl(
 object StatsServiceImpl:
 
   /** A settled or void bet, seen by one bettor. */
-  private case class Finished(friend: Bettor, wager: Int, result: Result):
+  private case class Finished(friend: Bettor, wager: Int, result: BetResult):
 
     /** What the bet did to the bettor's tokens. */
     def tokenChange: Int =
       result match
-        case Result.Win  => wager
-        case Result.Loss => -wager
-        case Result.Void => 0
+        case BetResult.WIN  => wager
+        case BetResult.LOSS => -wager
+        case BetResult.VOID => 0
 
   private val accepted = Set[BetStatus](BetStatus.ACTIVE, BetStatus.SETTLED, BetStatus.VOID)
 
@@ -60,9 +59,9 @@ object StatsServiceImpl:
       .sortBy(_.resolvedAt.map(at => (at.value.epochSecond, at.value.nano)))
       .map { bet =>
         val result =
-          if bet.status == BetStatus.VOID then Result.Void
-          else if bet.winnerId.contains(bettorId) then Result.Win
-          else Result.Loss
+          if bet.status == BetStatus.VOID then BetResult.VOID
+          else if bet.winnerId.contains(bettorId) then BetResult.WIN
+          else BetResult.LOSS
         Finished(friendOf(bettorId, bet), bet.wager.value, result)
       }
 
@@ -70,24 +69,24 @@ object StatsServiceImpl:
   private def rate(part: Int, whole: Int): Option[Double] =
     Option.when(whole > 0)(part.toDouble / whole)
 
-  private def count(results: List[Finished], result: Result): Int =
+  private def count(results: List[Finished], result: BetResult): Int =
     results.count(_.result == result)
 
   def bettorStats(bettorId: BettorId, bets: List[Bet]): BettorStats =
     val done = finished(bettorId, bets)
-    val wins = count(done, Result.Win)
-    val void = count(done, Result.Void)
+    val wins = count(done, BetResult.WIN)
+    val void = count(done, BetResult.VOID)
     BettorStats(played = done.size, won = wins, cleanRate = rate(done.size - void, done.size))
 
   def myStats(bettorId: BettorId, bets: List[Bet]): MyStats =
     val done    = finished(bettorId, bets)
     val results = done.map(_.result)
-    val wins    = count(done, Result.Win)
-    val losses  = count(done, Result.Loss)
-    val voids   = count(done, Result.Void)
+    val wins    = count(done, BetResult.WIN)
+    val losses  = count(done, BetResult.LOSS)
+    val voids   = count(done, BetResult.VOID)
 
-    val tokensWon  = done.filter(_.result == Result.Win).map(_.wager).sum
-    val tokensLost = done.filter(_.result == Result.Loss).map(_.wager).sum
+    val tokensWon  = done.filter(_.result == BetResult.WIN).map(_.wager).sum
+    val tokensLost = done.filter(_.result == BetResult.LOSS).map(_.wager).sum
 
     val acceptedBets = bets.filter(bet => accepted.contains(bet.status))
     // The bettor's wager is held from when they join the bet until it ends
@@ -105,9 +104,9 @@ object StatsServiceImpl:
     val headToHead = byFriend.map { (friend, withFriend) =>
       HeadToHead(
         friend,
-        wins = count(withFriend, Result.Win),
-        losses = count(withFriend, Result.Loss),
-        voids = count(withFriend, Result.Void),
+        wins = count(withFriend, BetResult.WIN),
+        losses = count(withFriend, BetResult.LOSS),
+        voids = count(withFriend, BetResult.VOID),
       )
     }
     val netByFriend =
@@ -132,10 +131,10 @@ object StatsServiceImpl:
         acceptedBets.groupBy(friendOf(bettorId, _)).values.map(_.size).toList
       ),
       streaks = Streaks(
-        longestWin = StatsMath.longestStreak(results, Result.Win),
-        longestLoss = StatsMath.longestStreak(results, Result.Loss),
+        longestWin = StatsMath.longestStreak(results, BetResult.WIN),
+        longestLoss = StatsMath.longestStreak(results, BetResult.LOSS),
         current = StatsMath.currentStreak(results).map { (result, length) =>
-          Streak(if result == Result.Win then StreakResult.WIN else StreakResult.LOSS, length)
+          Streak(if result == BetResult.WIN then StreakResult.WIN else StreakResult.LOSS, length)
         },
       ),
       maxDrawdown = StatsMath.maxDrawdown(done.map(_.tokenChange).filter(_ != 0)),

@@ -1,5 +1,7 @@
 package ai.amicabet.domain
 
+import amicabet.service.BetResult
+
 /**
  * The math behind GET /me/stats. Formulas and examples are in stats-research.md.
  *
@@ -49,14 +51,14 @@ object StatsMath:
     }
 
   /** The latest run of wins or losses, with its length. Void bets are skipped. */
-  def currentStreak(results: List[Result]): Option[(Result, Int)] =
-    val decided = results.filter(_ != Result.Void)
+  def currentStreak(results: List[BetResult]): Option[(BetResult, Int)] =
+    val decided = results.filter(_ != BetResult.VOID)
     decided.lastOption.map(last => (last, decided.reverse.takeWhile(_ == last).size))
 
   /** The longest run of `result`. Void bets are skipped. */
-  def longestStreak(results: List[Result], result: Result): Int =
+  def longestStreak(results: List[BetResult], result: BetResult): Int =
     val runs = results
-      .filter(_ != Result.Void)
+      .filter(_ != BetResult.VOID)
       .foldLeft(List(0)) { (runs, next) =>
         if next == result then (runs.head + 1) :: runs.tail else 0 :: runs
       }
