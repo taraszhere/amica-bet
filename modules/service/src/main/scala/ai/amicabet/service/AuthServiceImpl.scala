@@ -2,9 +2,10 @@ package ai.amicabet.service
 
 import java.util.UUID
 
-import ai.amicabet.*
 import ai.amicabet.repository.BettorRepository
-import ai.amicabet.repository.Credentials
+import ai.amicabet.util.AuthCookie
+import ai.amicabet.util.Credentials
+import ai.amicabet.util.Emails
 import ai.amicabet.util.Passwords
 import ai.amicabet.util.Tokens
 import amicabet.common.*
@@ -17,13 +18,13 @@ final class AuthServiceImpl(bettors: BettorRepository[IO], tokens: Tokens) exten
     for
       id      <- IO.randomUUID
       hash    <- Passwords.hash(password.value)
-      created <- bettors.create(id, normalize(email), displayName.value, hash)
+      created <- bettors.create(id, Emails.normalize(email).value, displayName.value, hash)
       _       <- IO.raiseUnless(created)(EmailTaken("A bettor with this email already exists"))
     yield RegisterOutput(Bettor(BettorId(id), displayName))
 
   def login(email: Email, password: Password): IO[LoginOutput] =
     for
-      credentials <- bettors.findCredentials(normalize(email))
+      credentials <- bettors.findCredentials(Emails.normalize(email).value)
       bettorId    <- checkPassword(password, credentials)
       token       <- tokens.issue(bettorId)
     yield LoginOutput(setCookie = AuthCookie.withToken(token))
@@ -44,18 +45,3 @@ final class AuthServiceImpl(bettors: BettorRepository[IO], tokens: Tokens) exten
         Passwords.matches(password.value, hash).flatMap { ok =>
           if ok then IO.pure(bettorId) else IO.raiseError(wrongLogin)
         }
-
-  /** Emails are stored in lower case, so Ana@Example.com and ana@example.com are one bettor. */
-  private def normalize(email: Email): String = email.value.trim.toLowerCase
-
-/** The Set-Cookie values for the JWT. KrakenD reads the token from this cookie. */
-object AuthCookie:
-
-  val name = "amicabet_token"
-
-  private val flags = "Path=/; HttpOnly; Secure; SameSite=Strict"
-
-  def withToken(token: String): String =
-    s"$name=$token; Max-Age=${Tokens.lifetime.toSeconds}; $flags"
-
-  val cleared: String = s"$name=; Max-Age=0; $flags"

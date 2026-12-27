@@ -1,26 +1,25 @@
 package ai.amicabet.routes
 
 import amicabet.common.UnknownError
-import amicabet.service.AuthService
 import cats.effect.IO
 import cats.effect.Resource
 import org.http4s.HttpRoutes
 import org.typelevel.log4cats.slf4j.Slf4jLogger
+import smithy4s.Service
 import smithy4s.Smithy4sThrowable
 import smithy4s.http.HttpContractError
 import smithy4s.http4s.SimpleRestJsonBuilder
+import smithy4s.kinds.FunctorAlgebra
 
-/**
- * The HTTP routes of the API. Only AuthService for now: the other services come in later PRs,
- * and until then their paths get a 404.
- */
-object Routes:
+/** The HTTP routes of one Smithy service. Paths of services that are not built yet get a 404. */
+object Route:
 
   private val logger = Slf4jLogger.getLogger[IO]
 
-  def make(auth: AuthService[IO]): Resource[IO, HttpRoutes[IO]] =
+  def makeFor[Alg[_[_, _, _, _, _]]: Service](routes: FunctorAlgebra[Alg, IO])
+      : Resource[IO, HttpRoutes[IO]] =
     SimpleRestJsonBuilder
-      .routes(auth)
+      .routes(routes)
       .flatMapErrors { case error if isUnexpected(error) => toUnknownError(error) }
       .resource
 

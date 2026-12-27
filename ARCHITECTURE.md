@@ -227,8 +227,13 @@ CREATE TABLE friend_request (
   sender_id   UUID NOT NULL REFERENCES bettor(id),
   receiver_id UUID NOT NULL REFERENCES bettor(id),
   status      TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'rejected')),
-  PRIMARY KEY (sender_id, receiver_id)
+  PRIMARY KEY (sender_id, receiver_id),
+  CHECK (sender_id <> receiver_id)
 );
+
+-- One request per pair of bettors, whoever sent it
+CREATE UNIQUE INDEX friend_request_pair_idx
+  ON friend_request (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id));
 
 CREATE TABLE creator (
   bettor_id UUID NOT NULL REFERENCES bettor(id),
@@ -256,6 +261,10 @@ CREATE TABLE vote (
   or void, and the CHECK keeps it set for those two states only.
 - `UNIQUE (bet_id)` on `creator` and `opponent` keeps exactly one
   creator and one opponent for each bet.
+- Two bettors have at most one friend request between them. A second
+  request in either direction does nothing, so a rejected request stays
+  rejected and an accepted one stays accepted. Only the receiver can
+  answer a request, and only while it is pending.
 
 Example: all friends a bettor has bet with.
 

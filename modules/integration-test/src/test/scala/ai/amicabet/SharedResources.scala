@@ -3,6 +3,7 @@ package ai.amicabet
 import ai.amicabet.container.PgContainer
 import ai.amicabet.container.ServiceContainer
 import amicabet.service.AuthService
+import amicabet.service.FriendService
 import cats.effect.IO
 import cats.effect.Resource
 import org.http4s.Uri
@@ -17,6 +18,7 @@ import weaver.GlobalWrite
 
 case class SharedResources(
     authClient: AuthService[IO],
+    friendClient: FriendService[IO],
     session: Resource[IO, Session[IO]],
 )
 
@@ -41,14 +43,13 @@ object SharedResources extends GlobalResource:
       service <- ServiceContainer.make(network, databaseName, username, password, ServicePort)
 
       client <- EmberClientBuilder.default[IO].build
-      authClient <-
-        SimpleRestJsonBuilder(AuthService)
-          .client(client)
-          // The port Docker mapped on this machine, not 8080 inside the container
-          .uri(Uri.unsafeFromString(s"http://${service.host}:${service.mappedPort(ServicePort)}"))
-          .resource
+      // The port Docker mapped on this machine, not 8080 inside the container
+      serviceUri =
+        Uri.unsafeFromString(s"http://${service.host}:${service.mappedPort(ServicePort)}")
+      authClient   <- SimpleRestJsonBuilder(AuthService).client(client).uri(serviceUri).resource
+      friendClient <- SimpleRestJsonBuilder(FriendService).client(client).uri(serviceUri).resource
       _ <- global.putR(
-        SharedResources(authClient, session)
+        SharedResources(authClient, friendClient, session)
       )
     yield ()
 

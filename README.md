@@ -40,12 +40,13 @@ web app with only what two people need to bet.
 | Part                                                   | State       |
 |--------------------------------------------------------|-------------|
 | Architecture and domain model                          | Done        |
-| Database schema (Flyway migrations V1 to V7)           | Done        |
+| Database schema (Flyway migrations V1 to V8)           | Done        |
 | Smithy models for Auth, Friend, Bet and Stats services | Done        |
 | AuthService: register, login, logout, JWKS             | Done        |
 | KrakenD gateway config                                 | Done        |
 | Docker Compose: PostgreSQL, API and KrakenD            | Done        |
-| FriendService, BetService and StatsService             | Next        |
+| FriendService: search, requests, friends               | Done        |
+| BetService and StatsService                            | Next        |
 | Design system (DESIGN.md) and main screen             | Done        |
 | Other frontend screens (on sample data for now)        | Done        |
 | Deployment                                             | Planned     |

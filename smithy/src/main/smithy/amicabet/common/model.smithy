@@ -50,3 +50,9 @@ structure Bettor {
 list BettorList {
     member: Bettor
 }
+
+enum FriendshipStatus {
+    ACCEPTED = "accepted"
+    PENDING = "pending"
+    REJECTED = "rejected"
+}
