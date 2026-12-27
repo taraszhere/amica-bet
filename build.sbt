@@ -10,6 +10,7 @@ lazy val root = (project in file("."))
     name := "amica-bet",
     // `sbt test` runs only unit tests; integration tests run with `sbt integration-test/test`
     Test / test / aggregate := false,
+    Test / test             := Def.sequential(domain / Test / test, service / Test / test).value,
   )
 
 // Smithy files are in smithy/src/main/smithy. Smithy4s generates the Scala code from them.
@@ -22,8 +23,14 @@ lazy val smithy = (project in file("smithy"))
   )
 
 lazy val domain = module("domain")
+  .dependsOn(smithy)
   .settings(
-    name := "amicabet-domain"
+    name := "amicabet-domain",
+    libraryDependencies ++= Seq(
+      // The same version as the codegen plugin in project/plugins.sbt
+      "com.disneystreaming.smithy4s" %% "smithy4s-core" % smithy4sVersion.value,
+      Dependency.weaverCats           % Test,
+    ),
   )
 
 lazy val service = module("service")

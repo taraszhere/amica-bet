@@ -135,7 +135,7 @@ structure Volume {
     @required
     tokensWagered: Integer
 
-    /// Sum of the wagers of active bets.
+    /// Sum of the caller's wagers held now: active bets, and pending bets the caller created.
     @required
     tokensHeld: Integer
 }
@@ -193,6 +193,13 @@ structure Streak {
 
     @required
     length: Integer
+}
+
+/// How a settled or void bet ended for one player.
+enum BetResult {
+    WIN = "win"
+    LOSS = "loss"
+    VOID = "void"
 }
 
 enum StreakResult {

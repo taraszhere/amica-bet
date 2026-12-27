@@ -1,5 +1,6 @@
 package ai.amicabet.repository
 
+import ai.amicabet.repository.Codecs.*
 import amicabet.common.*
 import cats.effect.Resource
 import cats.effect.Sync
@@ -14,6 +15,9 @@ trait FriendRepository[F[_]]:
   def findBettor(email: Email): F[Option[Bettor]]
 
   def bettorExists(id: BettorId): F[Boolean]
+
+  /** True when the two bettors have an accepted request between them, whoever sent it. */
+  def areFriends(a: BettorId, b: BettorId): F[Boolean]
 
   /** Adds a pending request. Does nothing when the two bettors already have a request between them. */
   def sendFriendRequest(senderId: BettorId, receiverId: BettorId): F[Unit]
@@ -33,18 +37,6 @@ trait FriendRepository[F[_]]:
 
 object FriendRepository:
 
-  private val bettorId: Codec[BettorId]       = uuid.imap(BettorId(_))(_.value)
-  private val email: Codec[Email]             = text.imap(Email(_))(_.value)
-  private val displayName: Codec[DisplayName] = text.imap(DisplayName(_))(_.value)
-
-  private val status: Codec[FriendshipStatus] =
-    text.eimap(s => FriendshipStatus.fromString(s).toRight(s"$s is not a valid friendship status"))(
-      _.stringValue
-    )
-
-  private val bettor: Decoder[Bettor] =
-    (bettorId ~ displayName).map { case id ~ name => Bettor(id, name) }
-
   def make[F[_]: Sync](session: Resource[F, Session[F]]): FriendRepository[F] =
     new FriendRepository[F]:
 
@@ -53,6 +45,9 @@ object FriendRepository:
 
       def bettorExists(id: BettorId): F[Boolean] =
         session.use(_.unique(selectBettorExists)(id))
+
+      def areFriends(a: BettorId, b: BettorId): F[Boolean] =
+        session.use(_.unique(selectAreFriends)((a, b, b, a)))
 
       def sendFriendRequest(senderId: BettorId, receiverId: BettorId): F[Unit] =
         session.use(_.execute(insertFriendRequest)((senderId, receiverId))).void
@@ -83,6 +78,16 @@ object FriendRepository:
     SELECT EXISTS (SELECT 1 FROM bettor WHERE id = $bettorId)
   """.query(bool)
 
+  private val selectAreFriends: Query[(BettorId, BettorId, BettorId, BettorId), Boolean] = sql"""
+    SELECT EXISTS (
+      SELECT 1
+      FROM friend_request
+      WHERE ((sender_id = $bettorId AND receiver_id = $bettorId)
+          OR (sender_id = $bettorId AND receiver_id = $bettorId))
+        AND status = 'accepted'
+    )
+  """.query(bool)
+
   // The unique index on the pair (V8) makes a second request in either direction a conflict
   private val insertFriendRequest: Command[(BettorId, BettorId)] = sql"""
     INSERT INTO friend_request (sender_id, receiver_id, status)
@@ -92,7 +97,7 @@ object FriendRepository:
 
   private val updatePendingStatus: Command[(FriendshipStatus, BettorId, BettorId)] = sql"""
     UPDATE friend_request
-    SET status = $status
+    SET status = $friendshipStatus
     WHERE sender_id = $bettorId AND receiver_id = $bettorId AND status = 'pending'
   """.command
 

@@ -197,7 +197,7 @@ export interface components {
             tokensWagered: number;
             /**
              * Format: int32
-             * @description Sum of the wagers of active bets.
+             * @description Sum of the caller's wagers held now: active bets, and pending bets the caller created.
              */
             tokensHeld: number;
         };

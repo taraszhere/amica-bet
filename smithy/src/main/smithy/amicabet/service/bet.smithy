@@ -23,7 +23,7 @@ service BetService {
     errors: [UnknownError]
 }
 
-/// The caller challenges a friend. The bet starts as pending.
+/// The caller challenges a friend. The bet starts as pending, and the caller's wager is taken now.
 @http(method: "POST", uri: "/bets", code: 201)
 operation CreateBet {
     input := with [CallerInput] {
@@ -47,7 +47,8 @@ operation CreateBet {
     errors: [NotFound, NotFriends, InsufficientBalance]
 }
 
-/// The opponent accepts or rejects. Accepting holds the wager from both players.
+/// The opponent accepts or rejects. Accepting takes the opponent's wager.
+/// Rejecting gives the creator's wager back.
 @idempotent
 @http(method: "PUT", uri: "/bets/{betId}/answer")
 operation AnswerBet {

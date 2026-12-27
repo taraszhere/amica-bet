@@ -461,7 +461,7 @@
                     },
                     "tokensHeld": {
                         "type": "integer",
-                        "description": "Sum of the wagers of active bets.",
+                        "description": "Sum of the caller's wagers held now: active bets, and pending bets the caller created.",
                         "format": "int32"
                     }
                 },

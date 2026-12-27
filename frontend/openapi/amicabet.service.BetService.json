@@ -50,7 +50,7 @@
                 }
             },
             "post": {
-                "description": "The caller challenges a friend. The bet starts as pending.",
+                "description": "The caller challenges a friend. The bet starts as pending, and the caller's wager is taken now.",
                 "operationId": "CreateBet",
                 "requestBody": {
                     "content": {
@@ -184,7 +184,7 @@
         },
         "/bets/{betId}/answer": {
             "put": {
-                "description": "The opponent accepts or rejects. Accepting holds the wager from both players.",
+                "description": "The opponent accepts or rejects. Accepting takes the opponent's wager.\nRejecting gives the creator's wager back.",
                 "operationId": "AnswerBet",
                 "requestBody": {
                     "content": {

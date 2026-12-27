@@ -21,7 +21,8 @@ a friend request. Each bet has two players, a title, an optional
 description and a wager in tokens. Tokens have no money value.
 Each new bettor gets a starting balance.
 
-When both players accept, the app holds the wager from each player.
+Each player's wager leaves their balance when they join the bet: the
+creator's when they make the challenge, the opponent's when they accept.
 After the event, each player votes for the winner. If the votes agree,
 the winner gets the full pool. If the votes do not agree, the bet is
 void and each player gets the wager back.
@@ -37,7 +38,9 @@ store, bet deadlines, notifications, a lie score and a mobile app.
 
 ![AmicaBet ER diagram](docs/domain-model.svg)
 
-Every diamond in the diagram is also a table. That gives six tables:
+Every diamond in the diagram is also a table. With `token_transaction`,
+which records every change to a balance (not in the diagram yet), that
+gives seven tables:
 
 | Table          | Kind   | Holds                                                    |
 |----------------|--------|----------------------------------------------------------|
@@ -47,12 +50,13 @@ Every diamond in the diagram is also a table. That gives six tables:
 | creator        | link   | the bettor who created a bet (one per bet)               |
 | opponent       | link   | the bettor who was challenged (one per bet)              |
 | vote           | link   | voter, bet, chosen winner (one vote per player per bet)  |
+| token_transaction | log | bettor, bet, amount (+ or -), reason, created at        |
 
 - Two bettors are friends when a request between them is accepted.
 - The opponent of a bet must be a friend of the creator.
 - A new bettor starts with a balance of 100 tokens.
 
-**Stats** (calculated with queries, not stored)
+**Stats** (calculated from the bettor's bets on each call, not stored)
 
 - played: finished bets of the bettor
 - won: bets where the bettor got the pool
@@ -63,9 +67,14 @@ net profit, volume, record, head-to-head, Wilson lower bound of the win rate,
 the chance of being better than a coin flip, effective number of friends,
 streaks and max drawdown. Streaks and drawdown order results by `resolved_at`.
 
-The token balance is one number on the bettor. The app changes it
-in the same database transaction as the bet status, so it can never
-get out of sync.
+The token balance is one number on the bettor, and every change to it
+is also a row in `token_transaction`: start (the 100 tokens at
+register), wager (taken when the bettor joins a bet), win (2 x wager)
+and refund (the wager back after a reject or a void). The app writes
+the balance, the transaction row and the bet status in one database
+transaction, so `balance = SUM(amount)` always holds. The balance stays
+on `bettor` so that reading it, and refusing a wager the bettor cannot
+cover, is one row and needs no sum.
 
 ## 3. Bet lifecycle
 
@@ -83,19 +92,36 @@ stateDiagram-v2
 
 | Status   | Meaning                          | Tokens                           |
 |----------|----------------------------------|----------------------------------|
-| pending  | waiting for the opponent         | nothing held                     |
-| rejected | the opponent said no             | nothing held                     |
+| pending  | waiting for the opponent         | the creator's wager is held      |
+| rejected | the opponent said no             | the creator gets the wager back  |
 | active   | both players are in              | the wager is held from each one  |
 | settled  | both votes name the same winner  | the winner gets 2 x wager        |
 | void     | the votes do not agree           | each player gets the wager back  |
 
 Rules:
 
-- The creator needs a balance of at least the wager to create a bet.
-- On accept, both balances must cover the wager. The app takes the
-  wager from both players in one database transaction.
-- Each player votes once, and only while the bet is active.
+- Creating a bet takes the wager from the creator. If the balance
+  cannot cover it, the bet is not created (InsufficientBalance).
+- Accepting takes the wager from the opponent, with the same check.
+- Rejecting gives the creator's wager back.
+- Only the opponent answers, and only while the bet is pending.
+- Each player votes once, and only while the bet is active. The vote
+  names one of the two players as the winner.
 - After the second vote, the app settles the bet in one transaction.
+- Only the two players can see a bet. For anybody else it does not
+  exist, so they get NotFound, also when they try to answer or vote.
+
+Two requests at the same time cannot move tokens twice:
+
+- Answer and vote first lock the bet row (`SELECT ... FOR UPDATE`),
+  so a second answer or vote on the same bet waits, then sees the
+  new status.
+- Every token move is one `UPDATE bettor SET balance = balance + amount
+  WHERE id = ... AND balance + amount >= 0`, then an insert into
+  `token_transaction`. The UPDATE locks the bettor row, so two
+  challenges or accepts by the same bettor wait for each other. If no
+  row changes, the transaction rolls back with InsufficientBalance.
+- `CHECK (balance >= 0)` on `bettor` is the last guard.
 
 ## 4. API
 
@@ -155,7 +181,7 @@ integer Wager
 amica-bet/
 ├── smithy/             Smithy files and Smithy4s code generation
 ├── modules/
-│   ├── domain/            pure rules: bet states, settle, stats
+│   ├── domain/            pure rules: the stats math
 │   ├── service/           http4s routes, database access, config, main
 │   └── integration-test/  tests against the service's Docker image and a real database
 ├── frontend/           TypeScript app (not an sbt module)
@@ -165,7 +191,7 @@ amica-bet/
 | Module           | Depends on     | Holds                                               |
 |------------------|----------------|-----------------------------------------------------|
 | smithy           | -              | .smithy files and the generated Scala code          |
-| domain           | -              | plain Scala: no http, no database, no effects       |
+| domain           | smithy         | plain Scala on the Smithy types: no http, no database, no effects |
 | service          | smithy, domain | service implementations, repositories, config, main |
 | integration-test | service        | end-to-end tests against the Docker image           |
 
@@ -186,9 +212,11 @@ one for each area, for example `BettorRepository[F]` and
 `BetRepository[F]`. The service code gets them as parameters, so a
 unit test can pass a fake.
 
-The domain module holds the rules that decide tokens, for example
-"two votes agree, so the winner gets 2 x wager". These rules have no
-effects, so unit tests for them are fast and simple.
+The domain module holds the stats math (`StatsMath`): Wilson lower
+bound, chance of being better than a coin flip, effective friends,
+streaks and drawdown. It has no effects, so unit tests for it are fast
+and simple. The rules that move tokens (hold the wager, settle, void)
+stay in `BetServiceImpl`, next to the transaction they run in.
 
 ## 6. Persistence
 
@@ -252,6 +280,16 @@ CREATE TABLE vote (
   bet_id           UUID NOT NULL REFERENCES bet(id),
   chosen_winner_id UUID NOT NULL REFERENCES bettor(id),
   PRIMARY KEY (bettor_id, bet_id)
+);
+
+CREATE TABLE token_transaction (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  bettor_id  UUID NOT NULL REFERENCES bettor(id),
+  bet_id     UUID REFERENCES bet(id),
+  amount     INTEGER NOT NULL CHECK (amount <> 0),
+  reason     TEXT NOT NULL CHECK (reason IN ('start', 'wager', 'win', 'refund')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((reason = 'start') = (bet_id IS NULL))
 );
 ```
 
@@ -352,9 +390,11 @@ KrakenD Community Edition is the gateway. It is open source and free
 **Unit tests**
 
 - Library: weaver (weaver-cats).
-- The domain rules get the most tests: every bet state change, the
-  settle rule (agree, disagree), and the stats math.
-- Service tests use small in-memory fakes of the repository traits.
+- `sbt test` runs the unit tests of `domain` and `service`, never the
+  integration tests.
+- Unit tests cover the stats math. Bet state changes, settling and
+  every money move are tested end to end in the integration tests,
+  because they depend on the database transaction.
 
 **Integration tests**
 

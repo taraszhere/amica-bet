@@ -3,7 +3,9 @@ package ai.amicabet
 import ai.amicabet.container.PgContainer
 import ai.amicabet.container.ServiceContainer
 import amicabet.service.AuthService
+import amicabet.service.BetService
 import amicabet.service.FriendService
+import amicabet.service.StatsService
 import cats.effect.IO
 import cats.effect.Resource
 import org.http4s.Uri
@@ -20,6 +22,8 @@ case class SharedResources(
     authClient: AuthService[IO],
     friendClient: FriendService[IO],
     session: Resource[IO, Session[IO]],
+    betClient: BetService[IO],
+    statsClient: StatsService[IO],
 )
 
 object SharedResources extends GlobalResource:
@@ -48,8 +52,10 @@ object SharedResources extends GlobalResource:
         Uri.unsafeFromString(s"http://${service.host}:${service.mappedPort(ServicePort)}")
       authClient   <- SimpleRestJsonBuilder(AuthService).client(client).uri(serviceUri).resource
       friendClient <- SimpleRestJsonBuilder(FriendService).client(client).uri(serviceUri).resource
+      betClient    <- SimpleRestJsonBuilder(BetService).client(client).uri(serviceUri).resource
+      statsClient  <- SimpleRestJsonBuilder(StatsService).client(client).uri(serviceUri).resource
       _ <- global.putR(
-        SharedResources(authClient, friendClient, session)
+        SharedResources(authClient, friendClient, session, betClient, statsClient)
       )
     yield ()
 

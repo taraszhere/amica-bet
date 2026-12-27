@@ -1,12 +1,15 @@
 package ai.amicabet
 
 import ai.amicabet.config.AppConfig
+import ai.amicabet.repository.BetRepository
 import ai.amicabet.repository.BettorRepository
 import ai.amicabet.repository.Database
 import ai.amicabet.repository.FriendRepository
 import ai.amicabet.routes.Route
 import ai.amicabet.service.AuthServiceImpl
+import ai.amicabet.service.BetServiceImpl
 import ai.amicabet.service.FriendServiceImpl
+import ai.amicabet.service.StatsServiceImpl
 import ai.amicabet.util.Tokens
 import cats.effect.IO
 import cats.effect.IOApp
@@ -31,10 +34,16 @@ object AmicabetService extends IOApp.Simple:
       _       <- Resource.eval(Database.migrate(config.database))
       session <- Database.sessionPool(config.database)
 
-      authRoutes   <- Route.makeFor(AuthServiceImpl(BettorRepository.make(session), tokens))
-      friendRoutes <- Route.makeFor(FriendServiceImpl(FriendRepository.make(session)))
+      bettors = BettorRepository.make(session)
+      friends = FriendRepository.make(session)
+      bets    = BetRepository.make(session)
 
-      routes = authRoutes <+> friendRoutes
+      authRoutes   <- Route.makeFor(AuthServiceImpl(bettors, tokens))
+      friendRoutes <- Route.makeFor(FriendServiceImpl(friends))
+      betRoutes    <- Route.makeFor(BetServiceImpl(bets, friends))
+      statsRoutes  <- Route.makeFor(StatsServiceImpl(bets, bettors, friends))
+
+      routes = authRoutes <+> friendRoutes <+> betRoutes <+> statsRoutes
 
       server <- EmberServerBuilder
         .default[IO]
