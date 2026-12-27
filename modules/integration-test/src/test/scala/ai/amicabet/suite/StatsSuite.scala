@@ -53,7 +53,7 @@ class StatsSuite(global: GlobalRead) extends IOSuite:
    *   - 10 with Ben: void
    *   - 15 with Cleo: still active, so 15 tokens are held
    *   - 50 with Ben: rejected, so it does not count
-   *   - 40 with Cleo: pending, so it does not count
+   *   - 40 with Cleo, created by Ana: pending, so Ana's 40 tokens are held
    */
   private def anasBets(
       auth: AuthService[IO],
@@ -69,7 +69,7 @@ class StatsSuite(global: GlobalRead) extends IOSuite:
       _                <- activeBet(bets, ana, cleo, 15)
       rejected         <- createBet(bets, ana, ben, 50)
       _                <- bets.answerBet(ben.id, rejected.id, Answer.REJECT)
-      _                <- createBet(bets, cleo, ana, 40)
+      _                <- createBet(bets, ana, cleo, 40)
     yield (ana, ben, cleo)
 
   test("my stats count only accepted bets, and results in the order they ended") {
@@ -80,9 +80,9 @@ class StatsSuite(global: GlobalRead) extends IOSuite:
         mine             <- stats.getMyStats(ana.id).map(_.stats)
       yield expect.all(
         // 100 + won - lost - held
-        balance.balance == 100 + 15 - 20 - 15,
+        balance.balance == 100 + 15 - 20 - 55,
         mine.profit == Profit(tokensWon = 15, tokensLost = 20, net = -5),
-        mine.volume == Volume(tokensWagered = 60, tokensHeld = 15),
+        mine.volume == Volume(tokensWagered = 60, tokensHeld = 55),
         mine.record.wins == 2,
         mine.record.losses == 1,
         mine.record.voids == 1,

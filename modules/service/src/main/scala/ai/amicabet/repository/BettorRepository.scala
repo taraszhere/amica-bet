@@ -20,7 +20,7 @@ trait BettorRepository[F[_]]:
 
   def findCredentials(email: String): F[Option[Credentials]]
 
-  /** The tokens the bettor has now. Wagers of active bets are already taken out. */
+  /** The tokens the bettor has now. Wagers of pending and active bets are already taken out. */
   def balance(id: BettorId): F[Int]
 
 object BettorRepository:
@@ -40,11 +40,18 @@ object BettorRepository:
       def balance(id: BettorId): F[Int] =
         session.use(_.unique(selectBalance)(id))
 
-  // ON CONFLICT DO NOTHING inserts no row when the email is already taken
+  // One statement adds the bettor and records their start tokens.
+  // ON CONFLICT DO NOTHING inserts no bettor when the email is already taken, so no row at all.
   private val insert: Command[(UUID, String, String, String)] = sql"""
-    INSERT INTO bettor (id, email, display_name, password_hash)
-    VALUES ($uuid, $text, $text, $text)
-    ON CONFLICT (email) DO NOTHING
+    WITH new_bettor AS (
+      INSERT INTO bettor (id, email, display_name, password_hash)
+      VALUES ($uuid, $text, $text, $text)
+      ON CONFLICT (email) DO NOTHING
+      RETURNING id, balance
+    )
+    INSERT INTO token_transaction (bettor_id, amount, reason)
+    SELECT id, balance, 'start'
+    FROM new_bettor
   """.command
 
   private val selectCredentials: Query[String, Credentials] = sql"""

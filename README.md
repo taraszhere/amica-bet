@@ -40,7 +40,7 @@ web app with only what two people need to bet.
 | Part                                                   | State       |
 |--------------------------------------------------------|-------------|
 | Architecture and domain model                          | Done        |
-| Database schema (Flyway migrations V1 to V8)           | Done        |
+| Database schema (Flyway migrations V1 to V9)           | Done        |
 | Smithy models for Auth, Friend, Bet and Stats services | Done        |
 | AuthService: register, login, logout, JWKS             | Done        |
 | KrakenD gateway config                                 | Done        |

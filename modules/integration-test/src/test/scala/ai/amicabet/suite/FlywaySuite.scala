@@ -138,6 +138,28 @@ class FlywaySuite(global: GlobalRead) extends IOSuite:
     }
   }
 
+  test("token_transaction: insert one row and read it back") { session =>
+    val insert = sql"""
+      INSERT INTO token_transaction (bettor_id, bet_id, amount, reason)
+      VALUES ($uuid, $uuid, -10, 'wager')
+    """.command
+
+    val select = sql"""
+      SELECT amount, reason
+      FROM token_transaction
+      WHERE bettor_id = $uuid AND bet_id = $uuid
+    """.query(int4 *: text)
+
+    session.use { s =>
+      for
+        bettor <- insertBettor(s)
+        bet    <- insertBet(s)
+        _      <- s.execute(insert)((bettor, bet))
+        row    <- s.unique(select)((bettor, bet))
+      yield expect(row == (-10, "wager"))
+    }
+  }
+
   private val insertBettorCommand = sql"""
     INSERT INTO bettor (id, email, display_name, password_hash)
     VALUES ($uuid, $text, 'Bettor', 'hash')

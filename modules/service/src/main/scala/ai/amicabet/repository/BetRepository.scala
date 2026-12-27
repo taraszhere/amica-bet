@@ -20,17 +20,14 @@ final case class LockedBet(
 ):
   def players: List[BettorId] = List(creatorId, opponentId)
 
-trait BetRepository[F[_]]:
+/** Why a bettor's balance changed. Stored in token_transaction.reason. */
+enum TokenReason(val value: String):
+  case Start  extends TokenReason("start")
+  case Wager  extends TokenReason("wager")
+  case Win    extends TokenReason("win")
+  case Refund extends TokenReason("refund")
 
-  /** Adds a pending bet with its creator and opponent. */
-  def create(
-      id: BetId,
-      creatorId: BettorId,
-      opponentId: BettorId,
-      title: Title,
-      description: Option[Description],
-      wager: Wager,
-  ): F[Unit]
+trait BetRepository[F[_]]:
 
   /** The bet, if the bettor is one of its two players. `myVote` is the vote of that bettor. */
   def find(id: BetId, bettorId: BettorId): F[Option[Bet]]
@@ -47,6 +44,16 @@ trait BetRepository[F[_]]:
 /** The steps that change a bet and move tokens. They run only inside `BetRepository.transact`. */
 trait BetTransaction[F[_]]:
 
+  /** Adds a pending bet with its creator and opponent. */
+  def insert(
+      id: BetId,
+      creatorId: BettorId,
+      opponentId: BettorId,
+      title: Title,
+      description: Option[Description],
+      wager: Wager,
+  ): F[Unit]
+
   /** Reads the bet and locks its row until the transaction ends, so two answers or votes wait. */
   def lock(id: BetId): F[Option[LockedBet]]
 
@@ -55,10 +62,11 @@ trait BetTransaction[F[_]]:
   /** Sets a final status, settled or void, with the time it happened. */
   def resolve(id: BetId, status: BetStatus): F[Unit]
 
-  /** Takes the wager from both players. Returns false, and takes nothing, when one cannot cover it. */
-  def holdWager(bet: LockedBet): F[Boolean]
-
-  def pay(bettorId: BettorId, tokens: Int): F[Unit]
+  /**
+   * Adds `amount` to the bettor's balance (a negative amount takes tokens) and records it in
+   * token_transaction. Returns false, and changes nothing, when the balance would go below 0.
+   */
+  def move(bettorId: BettorId, betId: BetId, amount: Int, reason: TokenReason): F[Boolean]
 
   /** Adds the bettor's vote. Returns false when the bettor already voted on this bet. */
   def addVote(id: BetId, voterId: BettorId, winnerId: BettorId): F[Boolean]
@@ -70,22 +78,6 @@ object BetRepository:
 
   def make[F[_]: Sync](session: Resource[F, Session[F]]): BetRepository[F] =
     new BetRepository[F]:
-
-      def create(
-          id: BetId,
-          creatorId: BettorId,
-          opponentId: BettorId,
-          title: Title,
-          description: Option[Description],
-          wager: Wager,
-      ): F[Unit] =
-        session.use { s =>
-          s.transaction.use { _ =>
-            s.execute(insertBet)((id, title, description, wager)) *>
-              s.execute(insertCreator)((creatorId, id)) *>
-              s.execute(insertOpponent)((opponentId, id)).void
-          }
-        }
 
       def find(id: BetId, bettorId: BettorId): F[Option[Bet]] =
         session.use(_.option(selectOne)((bettorId, id, bettorId, bettorId)))
@@ -99,6 +91,18 @@ object BetRepository:
   private def transactionOn[F[_]: Sync](s: Session[F]): BetTransaction[F] =
     new BetTransaction[F]:
 
+      def insert(
+          id: BetId,
+          creatorId: BettorId,
+          opponentId: BettorId,
+          title: Title,
+          description: Option[Description],
+          wager: Wager,
+      ): F[Unit] =
+        s.execute(insertBet)((id, title, description, wager)) *>
+          s.execute(insertCreator)((creatorId, id)) *>
+          s.execute(insertOpponent)((opponentId, id)).void
+
       def lock(id: BetId): F[Option[LockedBet]] =
         s.option(selectForUpdate)(id)
 
@@ -108,14 +112,12 @@ object BetRepository:
       def resolve(id: BetId, status: BetStatus): F[Unit] =
         s.execute(updateResolved)((status, id)).void
 
-      def holdWager(bet: LockedBet): F[Boolean] =
-        s.execute(takeWager)((bet.wager, bet.creatorId, bet.opponentId, bet.wager)).map {
-          case Completion.Update(rows) => rows == 2
-          case _                       => false
+      def move(bettorId: BettorId, betId: BetId, amount: Int, reason: TokenReason): F[Boolean] =
+        s.execute(updateBalance)((amount, bettorId, amount)).flatMap {
+          case Completion.Update(1) =>
+            s.execute(insertTokenTransaction)((bettorId, betId, amount, reason)).as(true)
+          case _ => Sync[F].pure(false)
         }
-
-      def pay(bettorId: BettorId, tokens: Int): F[Unit] =
-        s.execute(addTokens)((tokens, bettorId)).void
 
       def addVote(id: BetId, voterId: BettorId, winnerId: BettorId): F[Boolean] =
         s.execute(insertVote)((voterId, id, winnerId)).map {
@@ -219,18 +221,20 @@ object BetRepository:
     WHERE id = $betId
   """.command
 
-  // The WHERE skips a player who cannot cover the wager, so fewer than 2 rows change
-  private val takeWager: Command[(Wager, BettorId, BettorId, Wager)] = sql"""
-    UPDATE bettor
-    SET balance = balance - $wager
-    WHERE id IN ($bettorId, $bettorId)
-      AND balance >= $wager
-  """.command
-
-  private val addTokens: Command[(Int, BettorId)] = sql"""
+  // The WHERE changes no row when the balance would go below 0.
+  // The UPDATE locks the bettor row, so two moves on one bettor wait for each other.
+  private val updateBalance: Command[(Int, BettorId, Int)] = sql"""
     UPDATE bettor
     SET balance = balance + $int4
     WHERE id = $bettorId
+      AND balance + $int4 >= 0
+  """.command
+
+  private val tokenReason: Encoder[TokenReason] = text.contramap(_.value)
+
+  private val insertTokenTransaction: Command[(BettorId, BetId, Int, TokenReason)] = sql"""
+    INSERT INTO token_transaction (bettor_id, bet_id, amount, reason)
+    VALUES ($bettorId, $betId, $int4, $tokenReason)
   """.command
 
   private val insertVote: Command[(BettorId, BetId, BettorId)] = sql"""

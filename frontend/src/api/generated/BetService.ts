@@ -11,7 +11,7 @@ export interface paths {
         /** @description The caller's bets, newest first, filtered by status if given. */
         get: operations["ListMyBets"];
         put?: never;
-        /** @description The caller challenges a friend. The bet starts as pending. */
+        /** @description The caller challenges a friend. The bet starts as pending, and the caller's wager is taken now. */
         post: operations["CreateBet"];
         delete?: never;
         options?: never;
@@ -44,7 +44,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description The opponent accepts or rejects. Accepting holds the wager from both players. */
+        /**
+         * @description The opponent accepts or rejects. Accepting takes the opponent's wager.
+         *     Rejecting gives the creator's wager back.
+         */
         put: operations["AnswerBet"];
         post?: never;
         delete?: never;

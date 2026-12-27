@@ -40,7 +40,7 @@ object AmicabetService extends IOApp.Simple:
 
       authRoutes   <- Route.makeFor(AuthServiceImpl(bettors, tokens))
       friendRoutes <- Route.makeFor(FriendServiceImpl(friends))
-      betRoutes    <- Route.makeFor(BetServiceImpl(bets, bettors, friends))
+      betRoutes    <- Route.makeFor(BetServiceImpl(bets, friends))
       statsRoutes  <- Route.makeFor(StatsServiceImpl(bets, bettors, friends))
 
       routes = authRoutes <+> friendRoutes <+> betRoutes <+> statsRoutes

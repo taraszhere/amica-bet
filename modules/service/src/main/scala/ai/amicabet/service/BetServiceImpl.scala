@@ -2,9 +2,9 @@ package ai.amicabet.service
 
 import ai.amicabet.repository.BetRepository
 import ai.amicabet.repository.BetTransaction
-import ai.amicabet.repository.BettorRepository
 import ai.amicabet.repository.FriendRepository
 import ai.amicabet.repository.LockedBet
+import ai.amicabet.repository.TokenReason
 import amicabet.common.*
 import amicabet.service.*
 import cats.effect.IO
@@ -12,14 +12,16 @@ import cats.effect.IO
 /**
  * Only the two players of a bet can see it, answer it or vote on it. For anybody else the bet does
  * not exist, so they get NotFound.
+ *
+ * Each player's wager leaves their balance when they join the bet: the creator's on create, the
+ * opponent's on accept. Every token move is recorded in token_transaction.
  */
 final class BetServiceImpl(
     bets: BetRepository[IO],
-    bettors: BettorRepository[IO],
     friends: FriendRepository[IO],
 ) extends BetService[IO]:
 
-  /** HTTP POST /bets: the caller challenges a friend. Nothing is held until the friend accepts. */
+  /** HTTP POST /bets: the caller challenges a friend, and the caller's wager is taken now. */
   def createBet(
       callerId: BettorId,
       opponentId: BettorId,
@@ -28,18 +30,25 @@ final class BetServiceImpl(
       description: Option[Description],
   ): IO[CreateBetOutput] =
     for
-      exists  <- friends.bettorExists(opponentId)
-      _       <- IO.raiseUnless(exists)(NotFound("No bettor with this id"))
-      friend  <- friends.areFriends(callerId, opponentId)
-      _       <- IO.raiseUnless(friend)(NotFriends("You can only bet with a friend"))
-      balance <- bettors.balance(callerId)
-      _       <- IO.raiseUnless(balance >= wager.value)(notEnoughTokens)
-      id      <- IO.randomUUID.map(BetId(_))
-      _       <- bets.create(id, callerId, opponentId, title, description, wager)
-      bet     <- findBet(id, callerId)
+      exists <- friends.bettorExists(opponentId)
+      _      <- IO.raiseUnless(exists)(NotFound("No bettor with this id"))
+      friend <- friends.areFriends(callerId, opponentId)
+      _      <- IO.raiseUnless(friend)(NotFriends("You can only bet with a friend"))
+      id     <- IO.randomUUID.map(BetId(_))
+      _ <- bets.transact { tx =>
+        for
+          _     <- tx.insert(id, callerId, opponentId, title, description, wager)
+          taken <- tx.move(callerId, id, -wager.value, TokenReason.Wager)
+          _     <- IO.raiseUnless(taken)(notEnoughTokens)
+        yield ()
+      }
+      bet <- findBet(id, callerId)
     yield CreateBetOutput(bet)
 
-  /** HTTP PUT /bets/{betId}/answer: only the opponent answers, and only while the bet is pending. */
+  /**
+   * HTTP PUT /bets/{betId}/answer: only the opponent answers, and only while the bet is pending.
+   * Accepting takes the opponent's wager. Rejecting gives the creator's wager back.
+   */
   def answerBet(callerId: BettorId, betId: BetId, answer: Answer): IO[AnswerBetOutput] =
     val change = bets.transact { tx =>
       for
@@ -48,12 +57,14 @@ final class BetServiceImpl(
         _ <-
           IO.raiseUnless(bet.status == BetStatus.PENDING)(BetNotPending("The bet is not pending"))
         _ <- answer match
-          case Answer.REJECT => tx.setStatus(betId, BetStatus.REJECTED)
+          case Answer.REJECT =>
+            tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.Refund) *>
+              tx.setStatus(betId, BetStatus.REJECTED)
           case Answer.ACCEPT =>
             for
-              held <- tx.holdWager(bet)
-              _    <- IO.raiseUnless(held)(notEnoughTokens)
-              _    <- tx.setStatus(betId, BetStatus.ACTIVE)
+              taken <- tx.move(callerId, betId, -bet.wager.value, TokenReason.Wager)
+              _     <- IO.raiseUnless(taken)(notEnoughTokens)
+              _     <- tx.setStatus(betId, BetStatus.ACTIVE)
             yield ()
       yield ()
     }
@@ -95,10 +106,11 @@ final class BetServiceImpl(
   ): IO[Unit] =
     winners match
       case List(first, second) if first == second =>
-        tx.pay(first, 2 * bet.wager.value) *> tx.resolve(betId, BetStatus.SETTLED)
+        tx.move(first, betId, 2 * bet.wager.value, TokenReason.Win) *>
+          tx.resolve(betId, BetStatus.SETTLED)
       case List(_, _) =>
-        tx.pay(bet.creatorId, bet.wager.value) *>
-          tx.pay(bet.opponentId, bet.wager.value) *>
+        tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.Refund) *>
+          tx.move(bet.opponentId, betId, bet.wager.value, TokenReason.Refund) *>
           tx.resolve(betId, BetStatus.VOID)
       case _ => IO.unit
 

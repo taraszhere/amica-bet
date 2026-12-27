@@ -90,9 +90,14 @@ object StatsServiceImpl:
     val tokensLost = done.filter(_.result == Result.Loss).map(_.wager).sum
 
     val acceptedBets = bets.filter(bet => accepted.contains(bet.status))
+    // The bettor's wager is held from when they join the bet until it ends
+    val held = bets.filter { bet =>
+      bet.status == BetStatus.ACTIVE ||
+      (bet.status == BetStatus.PENDING && bet.creator.id == bettorId)
+    }
     val volume = Volume(
       tokensWagered = acceptedBets.map(_.wager.value).sum,
-      tokensHeld = acceptedBets.filter(_.status == BetStatus.ACTIVE).map(_.wager.value).sum,
+      tokensHeld = held.map(_.wager.value).sum,
     )
 
     // Sorted by name, so ties for nemesis and best matchup always pick the same friend
