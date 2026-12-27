@@ -15,8 +15,6 @@ import cats.syntax.semigroupk.*
 import com.comcast.ip4s.*
 import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.server.Server
-import org.typelevel.log4cats.Logger
-import org.typelevel.log4cats.slf4j.Slf4jLogger
 
 /** Runs the API on port 8080. Only KrakenD can reach it. */
 object AmicabetService extends IOApp.Simple:
@@ -27,8 +25,6 @@ object AmicabetService extends IOApp.Simple:
       tokens <- Tokens.fromPem(config.jwtPrivateKey)
       _      <- server(config, tokens).useForever
     yield ()
-
-  private given Logger[IO] = Slf4jLogger.getLogger[IO]
 
   private def server(config: AppConfig, tokens: Tokens): Resource[IO, Server] =
     for

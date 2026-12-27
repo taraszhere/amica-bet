@@ -11,10 +11,7 @@ import smithy4s.http.HttpContractError
 import smithy4s.http4s.SimpleRestJsonBuilder
 import smithy4s.kinds.FunctorAlgebra
 
-/**
- * The HTTP routes of the API. Only AuthService for now: the other services come in later PRs,
- * and until then their paths get a 404.
- */
+/** The HTTP routes of one Smithy service. Paths of services that are not built yet get a 404. */
 object Route:
 
   private val logger = Slf4jLogger.getLogger[IO]

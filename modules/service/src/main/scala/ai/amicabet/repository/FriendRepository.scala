@@ -1,70 +1,77 @@
 package ai.amicabet.repository
 
 import amicabet.common.*
-import amicabet.common.FriendshipStatus.ACCEPTED
-import amicabet.common.FriendshipStatus.PENDING
 import cats.effect.Resource
 import cats.effect.Sync
 import cats.syntax.all.*
-import org.typelevel.log4cats.Logger
 import skunk.*
 import skunk.codec.all.*
 import skunk.data.Completion
 import skunk.implicits.*
 
 trait FriendRepository[F[_]]:
-  def findBettor(email: Email): F[Either[NotFound, Bettor]]
 
-  def upsertFriendRequest(
-      requestorId: BettorId,
+  def findBettor(email: Email): F[Option[Bettor]]
+
+  def bettorExists(id: BettorId): F[Boolean]
+
+  /** Adds a pending request. Does nothing when the two bettors already have a request between them. */
+  def sendFriendRequest(senderId: BettorId, receiverId: BettorId): F[Unit]
+
+  /** Sets the status of a pending request. Returns false when there is no such pending request. */
+  def answerFriendRequest(
+      senderId: BettorId,
       receiverId: BettorId,
       status: FriendshipStatus,
-  ): F[Unit]
+  ): F[Boolean]
 
-  def selectPendingFriendships(callerId: BettorId): F[List[Bettor]]
+  /** The bettors who sent a pending request to the receiver. */
+  def selectPendingSenders(receiverId: BettorId): F[List[Bettor]]
 
-  def selectFriends(callerId: BettorId): F[List[Bettor]]
+  /** The bettors on the other side of an accepted request, whoever sent it. */
+  def selectFriends(bettorId: BettorId): F[List[Bettor]]
 
 object FriendRepository:
 
-  private given bettorId: Codec[BettorId]       = uuid.imap(BettorId(_))(_.value)
-  private given email: Codec[Email]             = text.imap(Email(_))(_.value)
-  private given displayName: Codec[DisplayName] = text.imap(DisplayName(_))(_.value)
+  private val bettorId: Codec[BettorId]       = uuid.imap(BettorId(_))(_.value)
+  private val email: Codec[Email]             = text.imap(Email(_))(_.value)
+  private val displayName: Codec[DisplayName] = text.imap(DisplayName(_))(_.value)
 
-  private given status: Codec[FriendshipStatus] =
-    text.eimap(e => FriendshipStatus.fromString(e).toRight(s"$e is not a valid friendship status"))(
+  private val status: Codec[FriendshipStatus] =
+    text.eimap(s => FriendshipStatus.fromString(s).toRight(s"$s is not a valid friendship status"))(
       _.stringValue
     )
 
-  private given bettor: Decoder[Bettor] =
+  private val bettor: Decoder[Bettor] =
     (bettorId ~ displayName).map { case id ~ name => Bettor(id, name) }
 
-  def make[F[_]: {Sync, Logger}](session: Resource[F, Session[F]]): FriendRepository[F] =
+  def make[F[_]: Sync](session: Resource[F, Session[F]]): FriendRepository[F] =
     new FriendRepository[F]:
-      override def findBettor(email: Email): F[Either[NotFound, Bettor]] =
-        session.use(_.option(selectBettorByEmail)(email))
-          .map(_.toRight(NotFound(s"Not found email $email")))
 
-      override def upsertFriendRequest(
-          requestorId: BettorId,
+      def findBettor(email: Email): F[Option[Bettor]] =
+        session.use(_.option(selectBettorByEmail)(email))
+
+      def bettorExists(id: BettorId): F[Boolean] =
+        session.use(_.unique(selectBettorExists)(id))
+
+      def sendFriendRequest(senderId: BettorId, receiverId: BettorId): F[Unit] =
+        session.use(_.execute(insertFriendRequest)((senderId, receiverId))).void
+
+      def answerFriendRequest(
+          senderId: BettorId,
           receiverId: BettorId,
           status: FriendshipStatus,
-      ): F[Unit] =
-        for
-          response <- session.use(_.execute(upsertFriendshipSql)(requestorId, receiverId, status))
-          _ <- response match
-            case Completion.Insert(_) =>
-              Logger[F].info(s"Inserted friendship between $requestorId & $receiverId")
-            case completion => Logger[F].error(
-                s"An unexpected completion case $completion for:\n${upsertFriendshipSql.sql}"
-              )
-        yield ()
+      ): F[Boolean] =
+        session.use(_.execute(updatePendingStatus)((status, senderId, receiverId))).map {
+          case Completion.Update(rows) => rows == 1
+          case _                       => false
+        }
 
-      override def selectPendingFriendships(callerId: BettorId): F[List[Bettor]] =
-        session.use(_.execute(receivedFriendRequestByStatusSql)(callerId, PENDING))
+      def selectPendingSenders(receiverId: BettorId): F[List[Bettor]] =
+        session.use(_.execute(selectSenders)(receiverId))
 
-      override def selectFriends(callerId: BettorId): F[List[Bettor]] =
-        session.use(_.execute(receivedFriendRequestByStatusSql)(callerId, ACCEPTED))
+      def selectFriends(bettorId: BettorId): F[List[Bettor]] =
+        session.use(_.execute(selectAccepted)((bettorId, bettorId)))
 
   private val selectBettorByEmail: Query[Email, Bettor] = sql"""
     SELECT id, display_name
@@ -72,17 +79,37 @@ object FriendRepository:
     WHERE email = $email
   """.query(bettor)
 
-  private val upsertFriendshipSql: Command[(BettorId, BettorId, FriendshipStatus)] = sql"""
+  private val selectBettorExists: Query[BettorId, Boolean] = sql"""
+    SELECT EXISTS (SELECT 1 FROM bettor WHERE id = $bettorId)
+  """.query(bool)
+
+  // The unique index on the pair (V8) makes a second request in either direction a conflict
+  private val insertFriendRequest: Command[(BettorId, BettorId)] = sql"""
     INSERT INTO friend_request (sender_id, receiver_id, status)
-    VALUES ($bettorId, $bettorId, $status)
-    ON CONFLICT (sender_id, receiver_id)
-    DO UPDATE SET
-      status = EXCLUDED.status
-    WHERE friend_request.status != 'rejected'
+    VALUES ($bettorId, $bettorId, 'pending')
+    ON CONFLICT DO NOTHING
   """.command
 
-  private val receivedFriendRequestByStatusSql: Query[(BettorId, FriendshipStatus), Bettor] = sql"""
-    SELECT sender_id, display_name
-    FROM friend_request as f
-    WHERE receiver_id = $bettorId AND status = $status
+  private val updatePendingStatus: Command[(FriendshipStatus, BettorId, BettorId)] = sql"""
+    UPDATE friend_request
+    SET status = $status
+    WHERE sender_id = $bettorId AND receiver_id = $bettorId AND status = 'pending'
+  """.command
+
+  private val selectSenders: Query[BettorId, Bettor] = sql"""
+    SELECT b.id, b.display_name
+    FROM friend_request f, bettor b
+    WHERE f.receiver_id = $bettorId
+      AND f.status = 'pending'
+      AND b.id = f.sender_id
+    ORDER BY b.display_name
+  """.query(bettor)
+
+  private val selectAccepted: Query[(BettorId, BettorId), Bettor] = sql"""
+    SELECT b.id, b.display_name
+    FROM friend_request f, bettor b
+    WHERE ((f.sender_id = $bettorId AND b.id = f.receiver_id)
+        OR (f.receiver_id = $bettorId AND b.id = f.sender_id))
+      AND f.status = 'accepted'
+    ORDER BY b.display_name
   """.query(bettor)
