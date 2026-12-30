@@ -13,6 +13,8 @@ export type Answer = BetApi["schemas"]["Answer"];
 export type CreateBetInput = BetApi["schemas"]["CreateBetRequestContent"];
 export type BettorStats = StatsApi["schemas"]["BettorStats"];
 export type MyStats = StatsApi["schemas"]["MyStats"];
+export type TokenTransaction = StatsApi["schemas"]["TokenTransaction"];
+export type TokenReason = StatsApi["schemas"]["TokenReason"];
 
 /** Errors the API can return, by their Smithy name. */
 export type ApiErrorName =
@@ -44,6 +46,7 @@ export interface AmicaApi {
 
   // StatsService
   getMyBalance(): Promise<number>;
+  listMyTransactions(): Promise<TokenTransaction[]>;
   getMyStats(): Promise<MyStats>;
   getBettorStats(bettorId: BettorId): Promise<BettorStats>;
 

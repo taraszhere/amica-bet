@@ -147,10 +147,59 @@
                     }
                 }
             }
+        },
+        "/me/transactions": {
+            "get": {
+                "description": "Every change to the caller's balance, newest first. Only the caller can see their own.",
+                "operationId": "ListMyTransactions",
+                "parameters": [
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ListMyTransactions 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListMyTransactionsResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "BetStatus": {
+                "type": "string",
+                "enum": [
+                    "pending",
+                    "rejected",
+                    "cancelled",
+                    "active",
+                    "settled",
+                    "void"
+                ]
+            },
             "Bettor": {
                 "type": "object",
                 "description": "The public view of a bettor: id and display name only.",
@@ -255,6 +304,20 @@
                     "losses",
                     "voids",
                     "wins"
+                ]
+            },
+            "ListMyTransactionsResponseContent": {
+                "type": "object",
+                "properties": {
+                    "transactions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TokenTransaction"
+                        }
+                    }
+                },
+                "required": [
+                    "transactions"
                 ]
             },
             "MyStats": {
@@ -437,6 +500,79 @@
                 "required": [
                     "longestLoss",
                     "longestWin"
+                ]
+            },
+            "TokenReason": {
+                "type": "string",
+                "description": "Why a balance changed. Stored in token_transaction.reason.",
+                "enum": [
+                    "start",
+                    "wager",
+                    "win",
+                    "refund"
+                ]
+            },
+            "TokenTransaction": {
+                "type": "object",
+                "description": "One change to the caller's balance.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "description": "Positive when tokens come in, negative when they go out.",
+                        "format": "int32"
+                    },
+                    "reason": {
+                        "$ref": "#/components/schemas/TokenReason"
+                    },
+                    "balanceAfter": {
+                        "type": "integer",
+                        "description": "The caller's balance right after this change.",
+                        "format": "int32"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "bet": {
+                        "$ref": "#/components/schemas/TransactionBet"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "balanceAfter",
+                    "createdAt",
+                    "id",
+                    "reason"
+                ]
+            },
+            "TransactionBet": {
+                "type": "object",
+                "description": "The bet behind a transaction, as the caller sees it now.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/BetStatus"
+                    },
+                    "friend": {
+                        "$ref": "#/components/schemas/Bettor"
+                    }
+                },
+                "required": [
+                    "friend",
+                    "id",
+                    "status",
+                    "title"
                 ]
             },
             "UnknownErrorResponseContent": {

@@ -1,0 +1,99 @@
+/* Tokens page: your own token history (DESIGN.md tokens only). */
+
+.tk-head { display: grid; gap: var(--space-2xs); }
+.tk-lede { margin: 0; color: var(--ink-muted); max-width: 44ch; }
+
+.tk-grid { display: grid; gap: var(--space-md); align-content: start; }
+
+/* Summary card */
+.tk-summary { gap: var(--space-sm); }
+.tk-label { margin: 0; font: var(--text-label); font-weight: 600; color: var(--ink-muted); }
+.tk-big { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs); }
+.tk-big .num { font: var(--text-display); font-size: 2.75rem; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.tk-big small { font: var(--text-label); color: var(--ink-muted); }
+
+.tk-hint { margin: 0; font: var(--text-label); color: var(--ink-muted); }
+.tk-line { display: block; width: 100%; height: 96px; overflow: visible; }
+.tk-line-area { fill: var(--periwinkle-wash); }
+.tk-line-path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tk-line-start { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+/* The authored moment: a card-colored cover slides off to the right, so the line draws in.
+   At rest the cover has no width, so with motion off the line is simply there. */
+.tk-line-cover {
+  fill: var(--card); transform-box: fill-box; transform-origin: 100% 50%; transform: scaleX(0);
+  animation: tk-draw var(--dur-base) var(--ease-out) both;
+}
+@keyframes tk-draw { from { transform: scaleX(1); } }
+
+.tk-facts { margin: 0; display: grid; gap: var(--space-xs); padding-top: var(--space-sm); border-top: 1px solid var(--line); }
+.tk-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
+.tk-facts dt { display: flex; align-items: baseline; gap: var(--space-xs); font: var(--text-label); color: var(--ink-muted); }
+.tk-facts dd { margin: 0; font-weight: 700; }
+.tk-facts dd.up { color: var(--mint-deep); }
+.tk-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transform: translateY(-1px); }
+.tk-dot.held { background: var(--periwinkle); }
+.tk-dot.up { background: var(--mint); }
+
+/* History */
+.tk-history { display: grid; gap: var(--space-sm); align-content: start; }
+.tk-history .section-title { margin: 0; }
+.tk-day { display: grid; gap: var(--space-xs); }
+.tk-day-title { margin: 0; font: var(--text-label); font-weight: 600; color: var(--ink-muted); }
+
+.tk-list { list-style: none; margin: 0; padding: 0 var(--space-md); gap: 0; }
+.tk-list li + li { border-top: 1px solid var(--line); }
+.tk-row {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm);
+  padding: var(--space-sm) 0; color: var(--ink); text-decoration: none;
+}
+a.tk-row { border-radius: var(--radius-sm); }
+@media (hover: hover) and (pointer: fine) { a.tk-row:hover .tk-what { text-decoration: underline; text-underline-offset: 3px; } }
+
+.tk-who { position: relative; width: 40px; height: 40px; }
+.tk-start {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--periwinkle-wash); color: var(--periwinkle-deep);
+}
+.tk-start svg { width: 22px; height: 22px; }
+.tk-badge {
+  position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; border: 2px solid var(--card);
+  background: var(--ink); color: var(--card);
+}
+.tk-badge.win { background: var(--mint); color: var(--ink); }
+.tk-badge.refund { background: var(--mist); color: var(--ink); }
+.tk-badge.start { background: var(--periwinkle); color: var(--card); }
+
+.tk-text { display: grid; gap: 2px; min-width: 0; }
+.tk-what { font-weight: 700; overflow-wrap: anywhere; }
+/* Bet titles are never cut (DESIGN.md): the title is the term both friends agreed to. */
+.tk-detail { color: var(--ink-muted); font-size: 0.90625rem; overflow-wrap: anywhere; }
+.tk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: 2px; font: var(--text-label); color: var(--ink-muted); }
+.tk-chip {
+  display: inline-flex; align-items: center; padding: 2px var(--space-xs); border-radius: var(--radius-pill);
+  background: var(--mist); color: var(--ink); font: var(--text-micro); font-weight: 600;
+}
+.tk-chip.live { background: var(--periwinkle-wash); color: var(--periwinkle-deep); }
+.tk-chip.won { background: color-mix(in srgb, var(--mint) 18%, var(--card)); color: var(--mint-deep); }
+
+.tk-amount { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.tk-amount > .num { font: var(--text-title); }
+.tk-amount > .num.in { color: var(--mint-deep); }
+.tk-amount small { font: var(--text-label); color: var(--ink-muted); white-space: nowrap; }
+
+.tk-note { margin: var(--space-xs) 0 0; font: var(--text-label); color: var(--ink-muted); max-width: 60ch; }
+
+/* Loading, empty and error */
+.tk-state {
+  display: grid; justify-items: center; gap: var(--space-sm); text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+}
+.tk-state h2 { margin: 0; font: var(--text-headline); letter-spacing: -0.01em; }
+.tk-state p { margin: 0; max-width: 36ch; color: var(--ink-muted); }
+.tk-state .btn { flex: none; min-width: 200px; }
+
+/* Desktop: the summary stays in view on the left while the history scrolls on the right. */
+@media (min-width: 900px) {
+  .tk-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-xl); align-items: start; }
+  .tk-summary { position: sticky; top: 72px; }
+}

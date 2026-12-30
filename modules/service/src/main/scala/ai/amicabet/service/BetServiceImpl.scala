@@ -4,7 +4,6 @@ import ai.amicabet.domain.LockedBet
 import ai.amicabet.repository.BetRepository
 import ai.amicabet.repository.BetTransaction
 import ai.amicabet.repository.FriendRepository
-import ai.amicabet.repository.TokenReason
 import amicabet.common.*
 import amicabet.service.*
 import cats.effect.IO
@@ -38,7 +37,7 @@ final class BetServiceImpl(
       _ <- bets.transact { tx =>
         for
           _     <- tx.insert(id, callerId, opponentId, title, description, wager)
-          taken <- tx.move(callerId, id, -wager.value, TokenReason.Wager)
+          taken <- tx.move(callerId, id, -wager.value, TokenReason.WAGER)
           _     <- IO.raiseUnless(taken)(notEnoughTokens)
         yield ()
       }
@@ -58,11 +57,11 @@ final class BetServiceImpl(
           IO.raiseUnless(bet.status == BetStatus.PENDING)(BetNotPending("The bet is not pending"))
         _ <- answer match
           case Answer.REJECT =>
-            tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.Refund) *>
+            tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.REFUND) *>
               tx.setStatus(betId, BetStatus.REJECTED)
           case Answer.ACCEPT =>
             for
-              taken <- tx.move(callerId, betId, -bet.wager.value, TokenReason.Wager)
+              taken <- tx.move(callerId, betId, -bet.wager.value, TokenReason.WAGER)
               _     <- IO.raiseUnless(taken)(notEnoughTokens)
               _     <- tx.setStatus(betId, BetStatus.ACTIVE)
             yield ()
@@ -81,7 +80,7 @@ final class BetServiceImpl(
         _   <- IO.raiseUnless(bet.creatorId == callerId)(betNotFound)
         _ <-
           IO.raiseUnless(bet.status == BetStatus.PENDING)(BetNotPending("The bet is not pending"))
-        _ <- tx.move(callerId, betId, bet.wager.value, TokenReason.Refund)
+        _ <- tx.move(callerId, betId, bet.wager.value, TokenReason.REFUND)
         _ <- tx.setStatus(betId, BetStatus.CANCELLED)
       yield ()
     }
@@ -123,11 +122,11 @@ final class BetServiceImpl(
   ): IO[Unit] =
     winners match
       case List(first, second) if first == second =>
-        tx.move(first, betId, 2 * bet.wager.value, TokenReason.Win) *>
+        tx.move(first, betId, 2 * bet.wager.value, TokenReason.WIN) *>
           tx.resolve(betId, BetStatus.SETTLED)
       case List(_, _) =>
-        tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.Refund) *>
-          tx.move(bet.opponentId, betId, bet.wager.value, TokenReason.Refund) *>
+        tx.move(bet.creatorId, betId, bet.wager.value, TokenReason.REFUND) *>
+          tx.move(bet.opponentId, betId, bet.wager.value, TokenReason.REFUND) *>
           tx.resolve(betId, BetStatus.VOID)
       case _ => IO.unit
 
