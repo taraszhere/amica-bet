@@ -147,7 +147,7 @@ KrakenD sets (see section 7), never from the request body.
 | AuthService    | Register, Login, Logout, GetJwks                              |
 | FriendService  | SearchBettor, SendFriendRequest, AnswerFriendRequest, ListFriends, ListFriendRequests |
 | BetService     | CreateBet, AnswerBet, CancelBet, Vote, GetBet, ListMyBets     |
-| StatsService   | GetMyBalance, GetMyStats, GetBettorStats (friends only)       |
+| StatsService   | GetMyBalance, ListMyTransactions, GetMyStats, GetBettorStats (friends only) |
 
 Every operation outside AuthService uses the `CallerInput` mixin, which
 reads the caller from the `X-Bettor-Id` header.

@@ -52,10 +52,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every change to the caller's balance, newest first. Only the caller can see their own. */
+        get: operations["ListMyTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        BetStatus: "pending" | "rejected" | "cancelled" | "active" | "settled" | "void";
         /** @description The public view of a bettor: id and display name only. */
         Bettor: {
             id: string;
@@ -95,6 +114,9 @@ export interface components {
             losses: number;
             /** Format: int32 */
             voids: number;
+        };
+        ListMyTransactionsResponseContent: {
+            transactions: components["schemas"]["TokenTransaction"][];
         };
         MyStats: {
             profit: components["schemas"]["Profit"];
@@ -184,6 +206,37 @@ export interface components {
             longestWin: number;
             /** Format: int32 */
             longestLoss: number;
+        };
+        /**
+         * @description Why a balance changed. Stored in token_transaction.reason.
+         * @enum {string}
+         */
+        TokenReason: "start" | "wager" | "win" | "refund";
+        /** @description One change to the caller's balance. */
+        TokenTransaction: {
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: int32
+             * @description Positive when tokens come in, negative when they go out.
+             */
+            amount: number;
+            reason: components["schemas"]["TokenReason"];
+            /**
+             * Format: int32
+             * @description The caller's balance right after this change.
+             */
+            balanceAfter: number;
+            /** Format: date-time */
+            createdAt: string;
+            bet?: components["schemas"]["TransactionBet"];
+        };
+        /** @description The bet behind a transaction, as the caller sees it now. */
+        TransactionBet: {
+            id: string;
+            title: string;
+            status: components["schemas"]["BetStatus"];
+            friend: components["schemas"]["Bettor"];
         };
         /** @description Any failure the server did not expect. Every service can return it. */
         UnknownErrorResponseContent: {
@@ -304,6 +357,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetMyStatsResponseContent"];
+                };
+            };
+            /** @description UnknownError 500 response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnknownErrorResponseContent"];
+                };
+            };
+        };
+    };
+    ListMyTransactions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ListMyTransactions 200 response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMyTransactionsResponseContent"];
                 };
             };
             /** @description UnknownError 500 response */

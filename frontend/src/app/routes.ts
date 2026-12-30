@@ -6,6 +6,7 @@ export type Route =
   | { name: "friends" }
   | { name: "stats" }
   | { name: "you" }
+  | { name: "tokens" }
   | { name: "bet"; betId: string }
   | { name: "login" }
   | { name: "register" };
@@ -13,7 +14,7 @@ export type Route =
 export function parseRoute(hash: string): Route {
   const value = hash.replace(/^#/, "");
   if (value.startsWith("bet-")) return { name: "bet", betId: value.slice(4) };
-  if (value === "friends" || value === "stats" || value === "you" || value === "login" || value === "register") return { name: value };
+  if (value === "friends" || value === "stats" || value === "you" || value === "tokens" || value === "login" || value === "register") return { name: value };
   return { name: "bets" };
 }
 

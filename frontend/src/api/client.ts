@@ -64,6 +64,9 @@ export function createApi(): AmicaApi {
       me = result.bettorId;
       return result.balance;
     },
+    async listMyTransactions() {
+      return signedIn(await stats.GET("/me/transactions")).transactions;
+    },
     async getMyStats() {
       return signedIn(await stats.GET("/me/stats")).stats;
     },

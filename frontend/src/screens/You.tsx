@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useShell } from "../app/shell";
 import { ApiError } from "../api/types";
 import { Avatar } from "../components/Avatar";
-import { FriendsIcon, RetryIcon, StatsIcon } from "../components/Icons";
+import { FriendsIcon, HistoryIcon, RetryIcon, StatsIcon } from "../components/Icons";
 import { ChevronIcon, FriendStep, HoldStep, VoteStep, WriteStep } from "../components/You/StepIcons";
 import "./you.css";
 
@@ -80,6 +80,7 @@ export function You() {
           </section>
 
           <nav className="card links" aria-label="More about you">
+            <a className="link-row" href="#tokens"><span className="link-icon"><HistoryIcon /></span>Token history<ChevronIcon /></a>
             <a className="link-row" href="#stats"><span className="link-icon"><StatsIcon /></span>See your stats<ChevronIcon /></a>
             <a className="link-row" href="#friends"><span className="link-icon"><FriendsIcon /></span>Friends<ChevronIcon /></a>
           </nav>

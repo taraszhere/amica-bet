@@ -30,5 +30,10 @@ object Codecs:
       _.stringValue
     )
 
+  val tokenReason: Codec[TokenReason] =
+    text.eimap(s => TokenReason.fromString(s).toRight(s"$s is not a valid token reason"))(
+      _.stringValue
+    )
+
   val bettor: Decoder[Bettor] =
     (bettorId ~ displayName).map { case id ~ name => Bettor(id, name) }

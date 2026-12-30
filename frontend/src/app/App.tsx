@@ -5,6 +5,7 @@ import { Friends } from "../screens/Friends";
 import { Home } from "../screens/Home";
 import { SignIn } from "../screens/SignIn";
 import { Stats } from "../screens/Stats";
+import { Tokens } from "../screens/Tokens";
 import { You } from "../screens/You";
 import { AppShell } from "./AppShell";
 import { parseRoute } from "./routes";
@@ -26,6 +27,7 @@ export function App({ api }: { api: AmicaApi }) {
       {route.name === "friends" && <Friends />}
       {route.name === "stats" && <Stats />}
       {route.name === "you" && <You />}
+      {route.name === "tokens" && <Tokens />}
       {route.name === "bet" && <BetDetail betId={route.betId} />}
     </AppShell>
   );
