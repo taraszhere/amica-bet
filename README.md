@@ -143,10 +143,12 @@ The script does these four steps, which you can also run by hand:
 
 3. Start PostgreSQL, the API and the KrakenD gateway, and wait until
    all three are healthy. Only the gateway is open to your machine, at
-   `http://localhost:8080`, just as in production:
+   `http://localhost:8080`, just as in production. `--force-recreate`
+   restarts containers left running from an earlier checkout, because
+   KrakenD reads `gateway/krakend.json` only when it starts:
 
    ```sh
-   docker compose up -d --wait
+   docker compose up -d --wait --force-recreate
    ```
 
 4. Start the web app. Vite serves it at `http://localhost:5173` and
@@ -184,7 +186,7 @@ curl -i -b cookies.txt localhost:8080/me/balance
 | See the logs                         | `docker compose logs -f`         |
 | Stop, and keep the data              | `docker compose down`            |
 | Stop, and delete the data            | `docker compose down -v`         |
-| Use a new API build                  | `sbt service/Docker/publishLocal` then `docker compose up -d --wait` |
+| Use a new API build or gateway config | `sbt service/Docker/publishLocal` then `docker compose up -d --wait --force-recreate` |
 | Run the web app on sample data, with no backend | `cd frontend && npm run dev:demo` |
 
 The data lives in the `postgres-data` volume, so bettors stay after a

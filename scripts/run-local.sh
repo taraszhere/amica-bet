@@ -16,7 +16,10 @@ fi
 sbt service/Docker/publishLocal
 
 # 3. PostgreSQL, the API and the gateway on http://localhost:8080.
-docker compose up -d --wait
+# --force-recreate restarts containers that are still running from an earlier checkout:
+# KrakenD reads gateway/krakend.json only when it starts, so an old gateway misses new routes.
+# The database keeps its data, because it lives in the postgres-data volume.
+docker compose up -d --wait --force-recreate
 
 # 4. The web app on http://localhost:5173. Vite passes the API calls on to the gateway.
 cd frontend
