@@ -15,6 +15,8 @@
   height: 36px; /* fixed, so the skeleton and the number take the same space */
 }
 .balance small { font-weight: 500; opacity: 0.6; }
+a.balance { text-decoration: none; transition: transform var(--dur-press); }
+a.balance:active { transform: scale(0.97); }
 .bottombar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
   display: flex; justify-content: space-around; align-items: center;

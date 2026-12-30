@@ -74,10 +74,11 @@ export function AppShell({ api, route, children }: Props) {
         <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
         <header className="topbar">
           <a className="brand" href={href({ name: "bets" })} translate="no"><LogoMark />AmicaBet</a>
-          <div className="balance" aria-label={balance === null ? "Loading balance" : `Balance ${balance} tokens`}>
+          <a className="balance" href={href({ name: "tokens" })} aria-current={route.name === "tokens" ? "page" : undefined}
+            aria-label={balance === null ? "Loading balance" : `Balance ${balance} tokens. See your token history`}>
             {balance === null ? <span className="sk sk-on-ink" style={{ width: 34, height: 14 }} /> : <span className="num">{balance.toLocaleString("en-US")}</span>}
             <small>tokens</small>
-          </div>
+          </a>
         </header>
 
         <div id="main" tabIndex={-1}>

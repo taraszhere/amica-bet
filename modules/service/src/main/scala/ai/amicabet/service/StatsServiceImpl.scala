@@ -21,6 +21,10 @@ final class StatsServiceImpl(
   def getMyBalance(callerId: BettorId): IO[GetMyBalanceOutput] =
     bettors.balance(callerId).map(GetMyBalanceOutput(callerId, _))
 
+  /** HTTP GET /me/transactions: the caller comes from X-Bettor-Id, so nobody sees another's rows. */
+  def listMyTransactions(callerId: BettorId): IO[ListMyTransactionsOutput] =
+    bettors.transactions(callerId).map(ListMyTransactionsOutput(_))
+
   /** HTTP GET /me/stats */
   def getMyStats(callerId: BettorId): IO[GetMyStatsOutput] =
     bets.list(callerId, status = None).map(all => GetMyStatsOutput(myStats(callerId, all)))

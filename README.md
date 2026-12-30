@@ -51,6 +51,7 @@ web app with only what two people need to bet.
 | Cancel a pending bet                                   | Done        |
 | Design system (DESIGN.md) and all screens              | Done        |
 | Web app on the real API, with Cancel for pending bets  | Done        |
+| Transactions page: every change to your own tokens    | Done        |
 | Deployment                                             | Planned     |
 
 ## Tech stack

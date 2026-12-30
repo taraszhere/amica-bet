@@ -12,13 +12,6 @@ import skunk.codec.all.*
 import skunk.data.Completion
 import skunk.implicits.*
 
-/** Why a bettor's balance changed. Stored in token_transaction.reason. */
-enum TokenReason(val value: String):
-  case Start  extends TokenReason("start")
-  case Wager  extends TokenReason("wager")
-  case Win    extends TokenReason("win")
-  case Refund extends TokenReason("refund")
-
 trait BetRepository[F[_]]:
 
   /** The bet, if the bettor is one of its two players. `myVote` is the vote of that bettor. */
@@ -221,8 +214,6 @@ object BetRepository:
     WHERE id = $bettorId
       AND balance + $int4 >= 0
   """.command
-
-  private val tokenReason: Encoder[TokenReason] = text.contramap(_.value)
 
   private val insertTokenTransaction: Command[(BettorId, BetId, Int, TokenReason)] = sql"""
     INSERT INTO token_transaction (bettor_id, bet_id, amount, reason)

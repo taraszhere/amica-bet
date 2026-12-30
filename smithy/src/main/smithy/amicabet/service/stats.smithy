@@ -3,9 +3,11 @@ $version: "2"
 namespace amicabet.service
 
 use alloy#simpleRestJson
+use amicabet.common#BetId
 use amicabet.common#Bettor
 use amicabet.common#BettorId
 use amicabet.common#CallerInput
+use amicabet.common#DateTime
 use amicabet.common#NotFound
 use amicabet.common#NotFriends
 use amicabet.common#UnknownError
@@ -13,7 +15,7 @@ use amicabet.common#UnknownError
 /// Rates are numbers from 0 to 1. A rate is missing when it has no bets to count.
 @simpleRestJson
 service StatsService {
-    operations: [GetMyBalance, GetMyStats, GetBettorStats]
+    operations: [GetMyBalance, ListMyTransactions, GetMyStats, GetBettorStats]
     errors: [UnknownError]
 }
 
@@ -29,6 +31,18 @@ operation GetMyBalance {
 
         @required
         balance: Integer
+    }
+}
+
+/// Every change to the caller's balance, newest first. Only the caller can see their own.
+@readonly
+@http(method: "GET", uri: "/me/transactions")
+operation ListMyTransactions {
+    input := with [CallerInput] {}
+
+    output := {
+        @required
+        transactions: TokenTransactionList
     }
 }
 
@@ -205,4 +219,63 @@ enum BetResult {
 enum StreakResult {
     WIN = "win"
     LOSS = "loss"
+}
+
+list TokenTransactionList {
+    member: TokenTransaction
+}
+
+/// One change to the caller's balance.
+structure TokenTransaction {
+    @required
+    id: Long
+
+    /// Positive when tokens come in, negative when they go out.
+    @required
+    amount: Integer
+
+    @required
+    reason: TokenReason
+
+    /// The caller's balance right after this change.
+    @required
+    balanceAfter: Integer
+
+    @required
+    createdAt: DateTime
+
+    /// The bet the change belongs to. Missing for the start tokens.
+    bet: TransactionBet
+}
+
+/// The bet behind a transaction, as the caller sees it now.
+structure TransactionBet {
+    @required
+    id: BetId
+
+    @required
+    title: Title
+
+    /// The bet's status now. For a refund it says why: rejected, cancelled or void.
+    @required
+    status: BetStatus
+
+    /// The other player of the bet.
+    @required
+    friend: Bettor
+}
+
+/// Why a balance changed. Stored in token_transaction.reason.
+enum TokenReason {
+    /// The tokens every bettor gets when they register.
+    START = "start"
+
+    /// A wager taken when the caller created or accepted a bet.
+    WAGER = "wager"
+
+    /// Both wagers, paid to the winner of a settled bet.
+    WIN = "win"
+
+    /// A wager given back when a bet was rejected, cancelled or void.
+    REFUND = "refund"
 }

@@ -3,7 +3,7 @@
 // same winner = settled, different winner = void with wagers back.
 // The demo bar picks a state: loading, empty, error or long.
 
-import { ApiError, type AmicaApi, type Bet, type Bettor, type BettorStats, type CreateBetInput, type MyStats } from "../api/types";
+import { ApiError, type AmicaApi, type Bet, type Bettor, type BettorStats, type CreateBetInput, type MyStats, type TokenReason, type TokenTransaction } from "../api/types";
 
 export type DemoState = "normal" | "loading" | "empty" | "error" | "long";
 
@@ -33,6 +33,29 @@ const directory: Record<string, Bettor> = {
 };
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+
+/** One change to the demo balance, like a token_transaction row. */
+interface Move {
+  amount: number;
+  reason: TokenReason;
+  betId?: string;
+  at: string;
+}
+
+/** The moves behind sampleBets(), oldest first. They add up to the demo balance. */
+function sampleMoves(): Move[] {
+  return [
+    { amount: 100, reason: "start", at: minutesAgo(9000) },
+    { amount: -15, reason: "wager", betId: "4", at: minutesAgo(4 * 1440) },
+    { amount: -8, reason: "wager", betId: "8", at: minutesAgo(5000) },
+    { amount: 8, reason: "refund", betId: "8", at: minutesAgo(4300) },
+    { amount: -20, reason: "wager", betId: "3", at: minutesAgo(2 * 1440) },
+    { amount: -10, reason: "wager", betId: "7", at: minutesAgo(1600) },
+    { amount: 20, reason: "win", betId: "7", at: minutesAgo(1500) },
+    { amount: -5, reason: "wager", betId: "5", at: minutesAgo(6 * 60) },
+    { amount: -10, reason: "wager", betId: "6", at: minutesAgo(20) },
+  ];
+}
 
 function sampleBets(): Bet[] {
   return [
@@ -101,8 +124,24 @@ function sampleStats([a, b, c, d]: Bettor[]): MyStats {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const never = () => new Promise<never>(() => {});
 
+/** The moves behind longBets(). The start is large, like a bettor whose history began with a big balance. */
+function longMoves(): Move[] {
+  return [
+    { amount: 128486, reason: "start", at: minutesAgo(90000) },
+    { amount: -15, reason: "wager", betId: "4", at: minutesAgo(4 * 1440) },
+    { amount: -20, reason: "wager", betId: "3", at: minutesAgo(2 * 1440) },
+    { amount: -1, reason: "wager", betId: "L2", at: minutesAgo(90) },
+  ];
+}
+
 export function createDemoApi(state: DemoState): AmicaApi {
-  let balance = state === "long" ? 128450 : 82;
+  const moves: Move[] = state === "empty" ? [{ amount: 100, reason: "start", at: minutesAgo(30) }] : state === "long" ? longMoves() : sampleMoves();
+  let balance = moves.reduce((sum, m) => sum + m.amount, 0);
+  /** Changes the balance and records the move, as the API does in one database transaction. */
+  const move = (amount: number, reason: TokenReason, betId: string) => {
+    balance += amount;
+    moves.push({ amount, reason, betId, at: new Date().toISOString() });
+  };
   const friends = state === "long" ? [person(7, "Bartholomew Alessandro Fitzgerald-Montgomery III"), person(8, "Anna-Sofia Kowalczyk-Lindqvist"), jake, luca, priya, marco] : [jake, luca, priya, marco, dev, sam];
   let bets: Bet[] = state === "empty" ? [] : state === "long" ? longBets() : sampleBets();
   // In the error state, each list call fails once, then "Try again" works.
@@ -154,6 +193,23 @@ export function createDemoApi(state: DemoState): AmicaApi {
 
     async logout() {
       await wait(200);
+    },
+
+    async listMyTransactions() {
+      if (state === "loading") return never();
+      await wait(450);
+      failOnce("listMyTransactions");
+      // Newest first, with the balance after each move and the bet as it is now.
+      let running = 0;
+      const rows: TokenTransaction[] = moves.map((m, i) => {
+        running += m.amount;
+        const bet = bets.find((b) => b.id === m.betId);
+        return {
+          id: i + 1, amount: m.amount, reason: m.reason, balanceAfter: running, createdAt: m.at,
+          bet: bet && { id: bet.id, title: bet.title, status: bet.status, friend: other(bet) },
+        };
+      });
+      return rows.reverse();
     },
 
     async getMyStats() {
@@ -217,8 +273,8 @@ export function createDemoApi(state: DemoState): AmicaApi {
       if (!opponent) throw new ApiError("NotFriends", "You can only bet with friends.");
       if (input.wager > balance) throw new ApiError("InsufficientBalance", `You have ${balance} tokens.`);
       const bet: Bet = { id: String(Date.now()), ...input, status: "pending", creator: me, opponent, createdAt: new Date().toISOString() };
-      balance -= input.wager; // the creator's wager is taken when the bet is made
       bets = [bet, ...bets];
+      move(-input.wager, "wager", bet.id); // the creator's wager is taken when the bet is made
       return { ...bet };
     },
 
@@ -227,7 +283,7 @@ export function createDemoApi(state: DemoState): AmicaApi {
       const bet = find(betId);
       if (bet.creator.id !== me.id) throw new ApiError("NotFound", "This bet no longer exists.");
       if (bet.status !== "pending") throw new ApiError("BetNotPending", "This bet was already answered.");
-      balance += bet.wager;
+      move(bet.wager, "refund", bet.id);
       bet.status = "cancelled";
       return { ...bet };
     },
@@ -238,7 +294,7 @@ export function createDemoApi(state: DemoState): AmicaApi {
       if (bet.status !== "pending") throw new ApiError("BetNotPending", "This bet was already answered.");
       if (answer === "accept") {
         if (bet.wager > balance) throw new ApiError("InsufficientBalance", "Not enough tokens for this wager.");
-        balance -= bet.wager;
+        move(-bet.wager, "wager", bet.id);
         bet.status = "active";
       } else {
         bet.status = "rejected";
@@ -258,7 +314,7 @@ export function createDemoApi(state: DemoState): AmicaApi {
         bet.status = "settled";
         bet.winnerId = winnerId;
         bet.resolvedAt = new Date().toISOString();
-        if (winnerId === me.id) balance += bet.wager * 2;
+        if (winnerId === me.id) move(bet.wager * 2, "win", bet.id);
         window.dispatchEvent(new CustomEvent("demo:changed", { detail: `${winnerId === me.id ? "You" : other(bet).displayName} won ${bet.wager * 2} tokens` }));
       }, 1800);
       return { ...bet };
