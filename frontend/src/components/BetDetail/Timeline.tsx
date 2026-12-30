@@ -26,6 +26,7 @@ export function stepsOf(bet: Bet, me: BettorId): Step[] {
   if (stage === "answer") return [...steps, { text: "Your answer", kind: "you" }];
   if (stage === "sent") return [...steps, { text: `Waiting for ${name} to accept`, kind: "next" }];
   if (stage === "rejected") return [...steps, { text: iCreated ? `${name} said no` : "You said no", when: bet.resolvedAt, kind: "off" }];
+  if (stage === "cancelled") return [...steps, { text: iCreated ? "You cancelled it" : `${name} cancelled it`, detail: iCreated ? `${tokens(bet.wager)} back to you` : undefined, kind: "off" }];
 
   steps.push({ text: iCreated ? `${name} accepted` : "You accepted", detail: `${tokens(bet.wager)} held from each of you`, kind: "done" });
 

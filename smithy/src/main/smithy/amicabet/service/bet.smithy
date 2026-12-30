@@ -19,7 +19,7 @@ use amicabet.common#UnknownError
 
 @simpleRestJson
 service BetService {
-    operations: [CreateBet, AnswerBet, Vote, GetBet, ListMyBets]
+    operations: [CreateBet, AnswerBet, CancelBet, Vote, GetBet, ListMyBets]
     errors: [UnknownError]
 }
 
@@ -67,6 +67,25 @@ operation AnswerBet {
     }
 
     errors: [NotFound, BetNotPending, InsufficientBalance]
+}
+
+/// The creator takes back a bet that the opponent has not answered yet.
+/// The bet becomes cancelled, and the creator gets the wager back.
+@idempotent
+@http(method: "PUT", uri: "/bets/{betId}/cancel")
+operation CancelBet {
+    input := with [CallerInput] {
+        @required
+        @httpLabel
+        betId: BetId
+    }
+
+    output := {
+        @required
+        bet: Bet
+    }
+
+    errors: [NotFound, BetNotPending]
 }
 
 /// A player names the winner. The second vote settles the bet or makes it void.
@@ -134,6 +153,7 @@ integer Wager
 enum BetStatus {
     PENDING = "pending"
     REJECTED = "rejected"
+    CANCELLED = "cancelled"
     ACTIVE = "active"
     SETTLED = "settled"
     VOID = "void"

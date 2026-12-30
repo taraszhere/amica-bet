@@ -30,7 +30,7 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
       </header>
 
       <h3 className="bet-title"><a href={`#bet-${bet.id}`}>{bet.title}</a></h3>
-      {bet.status !== "pending" && bet.status !== "rejected" && <p className="sides">{sidesLine(bet, me)}</p>}
+      {bet.status !== "pending" && bet.status !== "rejected" && bet.status !== "cancelled" && <p className="sides">{sidesLine(bet, me)}</p>}
 
       {bet.description && (
         <div>

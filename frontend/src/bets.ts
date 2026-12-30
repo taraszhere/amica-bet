@@ -1,7 +1,7 @@
 // What a bet means for the person looking at it.
 import type { Bet, Bettor, BettorId } from "./api/types";
 
-export type Stage = "answer" | "sent" | "vote" | "voted" | "won" | "lost" | "void" | "rejected";
+export type Stage = "answer" | "sent" | "vote" | "voted" | "won" | "lost" | "void" | "rejected" | "cancelled";
 export type Tab = "move" | "live" | "waiting" | "done";
 
 export function otherSide(bet: Bet, me: BettorId): Bettor {
@@ -62,6 +62,7 @@ export function statusLine(bet: Bet, me: BettorId): string {
     case "lost": return `${name} won`;
     case "void": return "Votes didn't match. Wagers back";
     case "rejected": return `${name} said no`;
+    case "cancelled": return bet.creator.id === me ? "You cancelled it. Wager back" : `${name} cancelled it`;
   }
 }
 

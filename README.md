@@ -23,7 +23,8 @@ bettor starts with 100 tokens.
 2. You create a bet for that friend, with a title, an optional
    description and a wager in tokens.
 3. Your friend accepts or rejects it. When they accept, the app holds
-   the wager from each of you.
+   the wager from each of you. Until they answer, you can cancel the
+   bet and get your wager back.
 4. After the event, each of you votes for the winner.
    - If the votes agree, the winner gets the full pool.
    - If the votes do not agree, the bet is void and each of you gets
@@ -40,13 +41,14 @@ web app with only what two people need to bet.
 | Part                                                   | State       |
 |--------------------------------------------------------|-------------|
 | Architecture and domain model                          | Done        |
-| Database schema (Flyway migrations V1 to V9)           | Done        |
+| Database schema (Flyway migrations V1 to V10)          | Done        |
 | Smithy models for Auth, Friend, Bet and Stats services | Done        |
 | AuthService: register, login, logout, JWKS             | Done        |
 | KrakenD gateway config                                 | Done        |
 | Docker Compose: PostgreSQL, API and KrakenD            | Done        |
 | FriendService: search, requests, friends               | Done        |
 | BetService and StatsService                            | Done        |
+| Cancel a pending bet                                   | Done        |
 | Design system (DESIGN.md) and main screen             | Done        |
 | Other frontend screens (on sample data for now)        | Done        |
 | Deployment                                             | Planned     |

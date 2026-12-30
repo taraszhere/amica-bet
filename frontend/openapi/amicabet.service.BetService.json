@@ -265,6 +265,72 @@
                 }
             }
         },
+        "/bets/{betId}/cancel": {
+            "put": {
+                "description": "The creator takes back a bet that the opponent has not answered yet.\nThe bet becomes cancelled, and the creator gets the wager back.",
+                "operationId": "CancelBet",
+                "parameters": [
+                    {
+                        "name": "betId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "X-Bettor-Id",
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CancelBet 200 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CancelBetResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NotFound 404 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "BetNotPending 409 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BetNotPendingResponseContent"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "UnknownError 500 response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnknownErrorResponseContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/bets/{betId}/votes": {
             "post": {
                 "description": "A player names the winner. The second vote settles the bet or makes it void.",
@@ -477,6 +543,7 @@
                 "enum": [
                     "pending",
                     "rejected",
+                    "cancelled",
                     "active",
                     "settled",
                     "void"
@@ -498,6 +565,17 @@
                 "required": [
                     "displayName",
                     "id"
+                ]
+            },
+            "CancelBetResponseContent": {
+                "type": "object",
+                "properties": {
+                    "bet": {
+                        "$ref": "#/components/schemas/Bet"
+                    }
+                },
+                "required": [
+                    "bet"
                 ]
             },
             "CreateBetRequestContent": {

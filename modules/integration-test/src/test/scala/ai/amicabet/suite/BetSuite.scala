@@ -237,6 +237,102 @@ class BetSuite(global: GlobalRead) extends IOSuite:
       yield expect.all(answers.count(_.isRight) == 1, money == List(70, 70))
   }
 
+  // Cancel
+
+  test("the creator cancels a pending bet and gets the wager back") {
+    case SharedResources(auth, friends, _, bets, stats) =>
+      for
+        (ana, ben) <- twoFriends(auth, friends)
+        bet        <- createBet(bets, ana, ben, 30)
+        cancelled  <- bets.cancelBet(ana.id, bet.id)
+        asBen      <- bets.getBet(ben.id, bet.id)
+        listed     <- bets.listMyBets(ana.id, Some(BetStatus.CANCELLED))
+        mine       <- stats.getMyStats(ana.id)
+        money      <- balances(stats, ana, ben)
+      yield expect.all(
+        cancelled.bet.status == BetStatus.CANCELLED,
+        cancelled.bet.resolvedAt.isEmpty,
+        asBen.bet.status == BetStatus.CANCELLED,
+        listed.bets.map(_.id) == List(bet.id),
+        mine.stats.volume == Volume(tokensWagered = 0, tokensHeld = 0),
+        money == List(100, 100),
+      )
+  }
+
+  test("a cancelled bet cannot be accepted, rejected or cancelled again") {
+    case SharedResources(auth, friends, _, bets, stats) =>
+      for
+        (ana, ben) <- twoFriends(auth, friends)
+        bet        <- createBet(bets, ana, ben, 30)
+        _          <- bets.cancelBet(ana.id, bet.id)
+        accept     <- bets.answerBet(ben.id, bet.id, Answer.ACCEPT).attempt
+        reject     <- bets.answerBet(ben.id, bet.id, Answer.REJECT).attempt
+        again      <- bets.cancelBet(ana.id, bet.id).attempt
+        money      <- balances(stats, ana, ben)
+      yield expect(money == List(100, 100)) and
+        matches(accept) { case Left(_: BetNotPending) => success } and
+        matches(reject) { case Left(_: BetNotPending) => success } and
+        matches(again) { case Left(_: BetNotPending) => success }
+  }
+
+  test("the opponent cannot cancel a bet") {
+    case SharedResources(auth, friends, _, bets, stats) =>
+      for
+        (ana, ben) <- twoFriends(auth, friends)
+        bet        <- createBet(bets, ana, ben, 30)
+        cancel     <- bets.cancelBet(ben.id, bet.id).attempt
+        after      <- bets.getBet(ana.id, bet.id)
+        money      <- balances(stats, ana, ben)
+      yield expect.all(after.bet.status == BetStatus.PENDING, money == List(70, 100)) and
+        matches(cancel) { case Left(_: NotFound) => success }
+  }
+
+  test("a bettor who is not a player cannot cancel the bet") {
+    case SharedResources(auth, friends, _, bets, _) =>
+      for
+        (ana, ben, cleo) <- threeFriends(auth, friends)
+        bet              <- createBet(bets, ana, ben, 30)
+        cancel           <- bets.cancelBet(cleo.id, bet.id).attempt
+        after            <- bets.getBet(ana.id, bet.id)
+      yield expect(after.bet.status == BetStatus.PENDING) and
+        matches(cancel) { case Left(_: NotFound) => success }
+  }
+
+  test("an accepted or rejected bet cannot be cancelled") {
+    case SharedResources(auth, friends, _, bets, stats) =>
+      for
+        (ana, ben)     <- twoFriends(auth, friends)
+        active         <- activeBet(bets, ana, ben, 30)
+        rejected       <- createBet(bets, ana, ben, 20)
+        _              <- bets.answerBet(ben.id, rejected.id, Answer.REJECT)
+        cancelActive   <- bets.cancelBet(ana.id, active.id).attempt
+        cancelRejected <- bets.cancelBet(ana.id, rejected.id).attempt
+        money          <- balances(stats, ana, ben)
+      yield expect(money == List(70, 70)) and
+        matches(cancelActive) { case Left(_: BetNotPending) => success } and
+        matches(cancelRejected) { case Left(_: BetNotPending) => success }
+  }
+
+  test("a cancel and an accept sent at once: only one of them happens") {
+    case SharedResources(auth, friends, _, bets, stats) =>
+      for
+        (ana, ben) <- twoFriends(auth, friends)
+        bet        <- createBet(bets, ana, ben, 30)
+        results <- (
+          bets.cancelBet(ana.id, bet.id).attempt,
+          bets.answerBet(ben.id, bet.id, Answer.ACCEPT).attempt,
+        ).parTupled
+        after <- bets.getBet(ana.id, bet.id)
+        money <- balances(stats, ana, ben)
+      yield
+        val (cancel, accept) = results
+        expect(List(cancel, accept).count(_.isRight) == 1) and
+          (after.bet.status match
+            case BetStatus.CANCELLED => expect(money == List(100, 100))
+            case BetStatus.ACTIVE    => expect(money == List(70, 70))
+            case other               => failure(s"unexpected status $other"))
+  }
+
   // Vote
 
   test("when both votes name the same winner, the bet is settled and the winner gets the pool") {
@@ -363,6 +459,8 @@ class BetSuite(global: GlobalRead) extends IOSuite:
         rejected   <- createBet(bets, ana, ben, 20)
         _          <- bets.answerBet(ben.id, rejected.id, Answer.REJECT)
         void       <- activeBet(bets, ben, ana, 10).flatMap(disagree(bets, _))
+        cancelled  <- createBet(bets, ana, ben, 15)
+        _          <- bets.cancelBet(ana.id, cancelled.id)
         moves      <- session.use(_.execute(selectMoves)((ana.id.value, ben.id.value)))
         sums  <- session.use(s => List(ana, ben).traverse(b => s.unique(selectSum)(b.id.value)))
         money <- balances(stats, ana, ben)
@@ -381,6 +479,8 @@ class BetSuite(global: GlobalRead) extends IOSuite:
             (a, Some(void.id.value), -10, "wager"),
             (b, Some(void.id.value), 10, "refund"),
             (a, Some(void.id.value), 10, "refund"),
+            (a, Some(cancelled.id.value), -15, "wager"),
+            (a, Some(cancelled.id.value), 15, "refund"),
           ),
           money == List(70, 130),
           sums == money,

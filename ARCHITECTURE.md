@@ -38,8 +38,9 @@ store, bet deadlines, notifications, a lie score and a mobile app.
 
 ![AmicaBet ER diagram](docs/domain-model.svg)
 
-Every diamond in the diagram is also a table. With `token_transaction`,
-which records every change to a balance (not in the diagram yet), that
+The entities Bettor, Bet and TokenTransaction are tables. The diamonds
+FriendRequest, Creator, Opponent and Vote are tables too. Pays and For
+are the `bettor_id` and `bet_id` columns of `token_transaction`. That
 gives seven tables:
 
 | Table          | Kind   | Holds                                                    |
@@ -70,7 +71,7 @@ streaks and max drawdown. Streaks and drawdown order results by `resolved_at`.
 The token balance is one number on the bettor, and every change to it
 is also a row in `token_transaction`: start (the 100 tokens at
 register), wager (taken when the bettor joins a bet), win (2 x wager)
-and refund (the wager back after a reject or a void). The app writes
+and refund (the wager back after a reject, a cancel or a void). The app writes
 the balance, the transaction row and the bet status in one database
 transaction, so `balance = SUM(amount)` always holds. The balance stays
 on `bettor` so that reading it, and refusing a wager the bettor cannot
@@ -82,10 +83,12 @@ cover, is one row and needs no sum.
 stateDiagram-v2
     [*] --> pending: creator creates the bet
     pending --> rejected: opponent rejects
+    pending --> cancelled: creator cancels
     pending --> active: opponent accepts
     active --> settled: both votes name the same winner
     active --> void: the votes do not agree
     rejected --> [*]
+    cancelled --> [*]
     settled --> [*]
     void --> [*]
 ```
@@ -94,6 +97,7 @@ stateDiagram-v2
 |----------|----------------------------------|----------------------------------|
 | pending  | waiting for the opponent         | the creator's wager is held      |
 | rejected | the opponent said no             | the creator gets the wager back  |
+| cancelled | the creator took the bet back   | the creator gets the wager back  |
 | active   | both players are in              | the wager is held from each one  |
 | settled  | both votes name the same winner  | the winner gets 2 x wager        |
 | void     | the votes do not agree           | each player gets the wager back  |
@@ -105,17 +109,23 @@ Rules:
 - Accepting takes the wager from the opponent, with the same check.
 - Rejecting gives the creator's wager back.
 - Only the opponent answers, and only while the bet is pending.
+- Only the creator cancels, and only while the bet is pending. After
+  the opponent accepts or rejects, the bet cannot be cancelled
+  (BetNotPending). For the opponent, cancel fails with NotFound, as
+  answer does for the creator.
 - Each player votes once, and only while the bet is active. The vote
   names one of the two players as the winner.
 - After the second vote, the app settles the bet in one transaction.
 - Only the two players can see a bet. For anybody else it does not
-  exist, so they get NotFound, also when they try to answer or vote.
+  exist, so they get NotFound, also when they try to answer, cancel
+  or vote.
 
 Two requests at the same time cannot move tokens twice:
 
-- Answer and vote first lock the bet row (`SELECT ... FOR UPDATE`),
-  so a second answer or vote on the same bet waits, then sees the
-  new status.
+- Answer, cancel and vote first lock the bet row (`SELECT ... FOR
+  UPDATE`), so a second request on the same bet waits, then sees the
+  new status. A cancel and an accept at the same time: only the first
+  one happens, and the second gets BetNotPending.
 - Every token move is one `UPDATE bettor SET balance = balance + amount
   WHERE id = ... AND balance + amount >= 0`, then an insert into
   `token_transaction`. The UPDATE locks the bettor row, so two
@@ -136,7 +146,7 @@ KrakenD sets (see section 7), never from the request body.
 |----------------|---------------------------------------------------------------|
 | AuthService    | Register, Login, Logout, GetJwks                              |
 | FriendService  | SearchBettor, SendFriendRequest, AnswerFriendRequest, ListFriends, ListFriendRequests |
-| BetService     | CreateBet, AnswerBet, Vote, GetBet, ListMyBets                |
+| BetService     | CreateBet, AnswerBet, CancelBet, Vote, GetBet, ListMyBets     |
 | StatsService   | GetMyBalance, GetMyStats, GetBettorStats (friends only)       |
 
 Every operation outside AuthService uses the `CallerInput` mixin, which
@@ -245,7 +255,7 @@ CREATE TABLE bet (
   description TEXT,
   wager       INTEGER NOT NULL CHECK (wager > 0),
   status      TEXT NOT NULL CHECK (status IN
-                ('pending', 'rejected', 'active', 'settled', 'void')),
+                ('pending', 'rejected', 'cancelled', 'active', 'settled', 'void')),
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   resolved_at TIMESTAMPTZ,
   CHECK ((status IN ('settled', 'void')) = (resolved_at IS NOT NULL))
@@ -357,6 +367,7 @@ KrakenD Community Edition is the gateway. It is open source and free
 
 - A bettor can create a bet only with a friend.
 - Only the two players can see a bet, answer it or vote on it.
+  Only the creator can cancel it.
 - Only friends can see a bettor's stats.
 - Email search returns only id and display name, never more.
 
