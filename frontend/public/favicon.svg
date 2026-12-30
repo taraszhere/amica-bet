@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 40 40">
+  <style>
+    .overlap { fill: #14162b; }
+    @media (prefers-color-scheme: dark) {
+      .overlap { fill: #eef0f6; }
+    }
+  </style>
+  <circle cx="13" cy="14" r="11" fill="#ef7a63" />
+  <circle cx="27" cy="14" r="11" fill="#5b5fe0" />
+  <path class="overlap" d="M20 5.5a11 11 0 0 1 0 17a11 11 0 0 1 0-17z" />
+</svg>
