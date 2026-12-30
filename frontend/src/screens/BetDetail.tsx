@@ -62,6 +62,9 @@ export function BetDetail({ betId }: { betId: string }) {
   const onVote = (winnerId: BettorId) =>
     act(() => api.vote(betId, winnerId), (b) => `Vote in. Waiting on ${otherSide(b, me).displayName}`);
 
+  const onCancel = () =>
+    act(() => api.cancelBet(betId), (b) => `Bet cancelled. ${tokens(b.wager)} back`);
+
   return (
     <main className="screen bd" aria-busy={load.state === "loading"}>
       <a className="bd-back" href="#bets"><BackIcon />Bets</a>
@@ -83,7 +86,7 @@ export function BetDetail({ betId }: { betId: string }) {
       ))}
 
       {load.state === "ready" && (
-        <BetView bet={load.bet} me={me} animate={!entered.current} busy={busy} onAnswer={onAnswer} onVote={onVote} />
+        <BetView bet={load.bet} me={me} animate={!entered.current} busy={busy} onAnswer={onAnswer} onVote={onVote} onCancel={onCancel} />
       )}
     </main>
   );
@@ -96,9 +99,10 @@ interface ViewProps {
   busy: boolean;
   onAnswer: (answer: "accept" | "reject") => void;
   onVote: (winnerId: BettorId) => void;
+  onCancel: () => void;
 }
 
-function BetView({ bet, me, animate, busy, onAnswer, onVote }: ViewProps) {
+function BetView({ bet, me, animate, busy, onAnswer, onVote, onCancel }: ViewProps) {
   const friend = otherSide(bet, me);
   const stage = stageOf(bet, me);
   const iCreated = bet.creator.id === me;
@@ -126,7 +130,7 @@ function BetView({ bet, me, animate, busy, onAnswer, onVote }: ViewProps) {
             <Side bettor={{ ...bet.opponent, displayName: iCreated ? friend.displayName : "You" }} says="no" won={bet.winnerId === bet.opponent.id} />
           </div>
 
-          <BetActions bet={bet} me={me} busy={busy} onAnswer={onAnswer} onVote={onVote} />
+          <BetActions bet={bet} me={me} busy={busy} onAnswer={onAnswer} onVote={onVote} onCancel={onCancel} />
         </section>
       </div>
 

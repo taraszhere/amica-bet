@@ -59,5 +59,6 @@ export interface AmicaApi {
   getBet(betId: BetId): Promise<Bet>;
   createBet(input: CreateBetInput): Promise<Bet>;
   answerBet(betId: BetId, answer: Answer): Promise<Bet>;
+  cancelBet(betId: BetId): Promise<Bet>;
   vote(betId: BetId, winnerId: BettorId): Promise<Bet>;
 }

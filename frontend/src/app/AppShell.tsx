@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError, type AmicaApi, type Bettor, type BettorId, type CreateBetInput } from "../api/types";
 import { Avatar } from "../components/Avatar";
-import { FriendsIcon, HomeIcon, LogoMark, PlusIcon, StatsIcon } from "../components/Icons";
+import { FriendsIcon, HomeIcon, LogoMark, PlusIcon, RetryIcon, StatsIcon } from "../components/Icons";
 import { NewBetSheet } from "../components/NewBetSheet";
 import { href, type Route } from "./routes";
 import { ShellContext, type Shell } from "./shell";
@@ -16,6 +16,7 @@ interface Props {
 /** Header with the balance, bottom bar, new-bet sheet and toast: the frame around every signed-in screen. */
 export function AppShell({ api, route, children }: Props) {
   const [balance, setBalance] = useState<number | null>(null);
+  const [balanceFailed, setBalanceFailed] = useState(false);
   const [friends, setFriends] = useState<Bettor[] | null>(null);
   const [version, setVersion] = useState(0);
   const [sheet, setSheet] = useState<{ open: boolean; friendId: BettorId | null }>({ open: false, friendId: null });
@@ -28,8 +29,10 @@ export function AppShell({ api, route, children }: Props) {
     timer.current = window.setTimeout(() => setMessage(""), 2600);
   }, []);
 
+  // The balance also tells who is signed in (api.me()), which every screen needs.
   useEffect(() => {
-    api.getMyBalance().then(setBalance, () => {});
+    setBalanceFailed(false);
+    api.getMyBalance().then(setBalance, () => setBalanceFailed(true));
     api.listFriends().then(setFriends, () => {});
   }, [api, version]);
 
@@ -77,7 +80,15 @@ export function AppShell({ api, route, children }: Props) {
           </div>
         </header>
 
-        <div id="main" tabIndex={-1}>{children}</div>
+        <div id="main" tabIndex={-1}>
+          {api.me() ? children : balanceFailed ? (
+            <section className="state">
+              <h2>Couldn't reach AmicaBet</h2>
+              <p>Check your connection and try again.</p>
+              <button className="btn secondary" onClick={shell.changed}><RetryIcon />Try again</button>
+            </section>
+          ) : null}
+        </div>
 
         <nav className="bottombar" aria-label="Main">
           {tab("bets", "Bets", <HomeIcon />)}
