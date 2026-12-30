@@ -11,9 +11,10 @@ interface Props {
   busy: boolean;
   onAnswer: (bet: Bet, answer: "accept" | "reject") => void;
   onVote: (bet: Bet, winnerId: BettorId) => void;
+  onCancel: (bet: Bet) => void;
 }
 
-export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Props) {
+export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote, onCancel }: Props) {
   const friend = otherSide(bet, me);
   const stage = stageOf(bet, me);
   const [expanded, setExpanded] = useState(false);
@@ -54,6 +55,14 @@ export function BetCard({ bet, me, index, animate, busy, onAnswer, onVote }: Pro
             {busy ? <span className="spinner" aria-label="Working…" /> : <>Accept <span className="num">{bet.wager}</span></>}
           </button>
           <button className="btn secondary" disabled={busy} onClick={() => onAnswer(bet, "reject")}>Pass</button>
+        </div>
+      )}
+
+      {stage === "sent" && (
+        <div className="row actions">
+          <button className="btn secondary" disabled={busy} onClick={() => onCancel(bet)}>
+            {busy ? <span className="spinner" aria-label="Cancelling" /> : "Cancel bet"}
+          </button>
         </div>
       )}
 

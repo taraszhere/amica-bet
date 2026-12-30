@@ -86,6 +86,9 @@ export function Home() {
   const onVote = (bet: Bet, winnerId: BettorId) =>
     act(bet, () => api.vote(bet.id, winnerId), (b) => `Vote in. Waiting on ${otherSide(b, me).displayName}`);
 
+  const onCancel = (bet: Bet) =>
+    act(bet, () => api.cancelBet(bet.id), (b) => `Bet cancelled. ${tokens(b.wager)} back`);
+
   const stageCount = (t: Tab) => bets.filter((b) => tabsOf(stageOf(b, me)).includes(t)).length;
   const waitingOnMe = new Set(bets.filter((b) => needsMe(stageOf(b, me))).map((b) => otherSide(b, me).id));
   const visible = bets.filter((b) => tabsOf(stageOf(b, me)).includes(tab) && (!friendFilter || otherSide(b, me).id === friendFilter));
@@ -157,7 +160,7 @@ export function Home() {
 
         {load === "ready" && visible.map((b, i) => (
           <BetCard key={b.id} bet={b} me={me} index={i} animate={firstLoad.current} busy={busyBet === b.id}
-            onAnswer={onAnswer} onVote={onVote} />
+            onAnswer={onAnswer} onVote={onVote} onCancel={onCancel} />
         ))}
       </main>
 

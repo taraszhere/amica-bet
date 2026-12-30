@@ -11,9 +11,10 @@ interface Props {
   busy: boolean;
   onAnswer: (answer: "accept" | "reject") => void;
   onVote: (winnerId: BettorId) => void;
+  onCancel: () => void;
 }
 
-export function BetActions({ bet, me, busy, onAnswer, onVote }: Props) {
+export function BetActions({ bet, me, busy, onAnswer, onVote, onCancel }: Props) {
   const friend = otherSide(bet, me);
   const stage = stageOf(bet, me);
   const [pick, setPick] = useState<BettorId | null>(null);
@@ -27,6 +28,20 @@ export function BetActions({ bet, me, busy, onAnswer, onVote }: Props) {
             {busy ? <span className="spinner" aria-label="Working…" /> : <span className="num">Accept {tokens(bet.wager)}</span>}
           </button>
           <button className="btn secondary" disabled={busy} onClick={() => onAnswer("reject")}>Pass</button>
+        </div>
+      </div>
+    );
+  }
+
+  // Only the creator sees a sent bet, and can take it back until the friend answers.
+  if (stage === "sent") {
+    return (
+      <div className="bd-actions">
+        <p className="bd-ask">Changed your mind? Cancel it and get your <b className="num">{tokens(bet.wager)}</b> back.</p>
+        <div className="row actions">
+          <button className="btn secondary" disabled={busy} onClick={onCancel}>
+            {busy ? <span className="spinner" aria-label="Cancelling" /> : "Cancel bet"}
+          </button>
         </div>
       </div>
     );

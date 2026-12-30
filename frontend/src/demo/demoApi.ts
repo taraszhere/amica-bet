@@ -217,7 +217,18 @@ export function createDemoApi(state: DemoState): AmicaApi {
       if (!opponent) throw new ApiError("NotFriends", "You can only bet with friends.");
       if (input.wager > balance) throw new ApiError("InsufficientBalance", `You have ${balance} tokens.`);
       const bet: Bet = { id: String(Date.now()), ...input, status: "pending", creator: me, opponent, createdAt: new Date().toISOString() };
+      balance -= input.wager; // the creator's wager is taken when the bet is made
       bets = [bet, ...bets];
+      return { ...bet };
+    },
+
+    async cancelBet(betId) {
+      await wait(400);
+      const bet = find(betId);
+      if (bet.creator.id !== me.id) throw new ApiError("NotFound", "This bet no longer exists.");
+      if (bet.status !== "pending") throw new ApiError("BetNotPending", "This bet was already answered.");
+      balance += bet.wager;
+      bet.status = "cancelled";
       return { ...bet };
     },
 

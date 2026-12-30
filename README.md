@@ -49,8 +49,8 @@ web app with only what two people need to bet.
 | FriendService: search, requests, friends               | Done        |
 | BetService and StatsService                            | Done        |
 | Cancel a pending bet                                   | Done        |
-| Design system (DESIGN.md) and main screen             | Done        |
-| Other frontend screens (on sample data for now)        | Done        |
+| Design system (DESIGN.md) and all screens              | Done        |
+| Web app on the real API, with Cancel for pending bets  | Done        |
 | Deployment                                             | Planned     |
 
 ## Tech stack
@@ -78,6 +78,7 @@ amica-bet/
 ├── gateway/                  KrakenD config (see gateway/README.md)
 ├── frontend/                 Vite + React + TypeScript web app
 ├── compose.yaml              runs PostgreSQL, the API and KrakenD on your machine
+├── scripts/run-local.sh      runs the whole app on your machine
 ├── docs/                     logo and domain model diagram
 └── ARCHITECTURE.md           the full design
 ```
@@ -112,32 +113,56 @@ docker run --rm -v "$PWD/gateway:/etc/krakend:ro" krakend:2.13 \
 
 ## Run it locally
 
-`compose.yaml` runs PostgreSQL, the API and the KrakenD gateway
-together. Only the gateway is open to your machine, at
-`http://localhost:8080`, just as in production.
+You need Docker with Compose, Java 21, sbt 1.13, Node.js 22 and
+OpenSSL. One script runs everything from a clean checkout:
 
-1. Build the API image:
+```sh
+./scripts/run-local.sh
+```
 
-   ```sh
-   sbt service/Docker/publishLocal
-   ```
+When Vite prints `ready`, open <http://localhost:5173> in Chrome or
+Firefox. Create an account, then create a second one in a private
+window, so you have a friend to bet with. Stop the web app with Ctrl+C.
+The script does these four steps, which you can also run by hand:
 
-2. Make a `.env` file with a database password and a key to sign the
-   login token. You do this once. Git ignores the file, so neither
-   secret goes into the repo:
+1. Make a `.env` file with a database password and a key to sign the
+   login token. The script does this only once. Git ignores the file,
+   so neither secret goes into the repo:
 
    ```sh
    echo "DB_PASSWORD=$(openssl rand -hex 16)" > .env
    echo "JWT_PRIVATE_KEY=\"$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048)\"" >> .env
    ```
 
-3. Start everything and wait until all three services are healthy:
+2. Build the API image from your checkout:
+
+   ```sh
+   sbt service/Docker/publishLocal
+   ```
+
+3. Start PostgreSQL, the API and the KrakenD gateway, and wait until
+   all three are healthy. Only the gateway is open to your machine, at
+   `http://localhost:8080`, just as in production:
 
    ```sh
    docker compose up -d --wait
    ```
 
-Then try the login flow through the gateway:
+4. Start the web app. Vite serves it at `http://localhost:5173` and
+   passes the API paths (`/auth`, `/bets`, `/friends` and the rest) on
+   to the gateway, so the browser sees one origin and the login cookie
+   works without CORS:
+
+   ```sh
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+The login cookie lasts one hour. After that, the next screen you open
+sends you back to log in.
+
+To try the API without the web app, call the gateway with curl:
 
 ```sh
 # Register: 201 with the new bettor
@@ -148,13 +173,10 @@ curl -i -X POST localhost:8080/auth/register -H 'Content-Type: application/json'
 curl -i -c cookies.txt -X POST localhost:8080/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"you@example.com","password":"a-long-password"}'
 
-# A route that needs the JWT: 401 without the cookie
+# A route that needs the JWT: 401 without the cookie, 200 with it
 curl -i localhost:8080/me/balance
+curl -i -b cookies.txt localhost:8080/me/balance
 ```
-
-With the cookie (`curl -i -b cookies.txt localhost:8080/me/balance`)
-KrakenD lets the request through to the API. The API answers 404 for
-now, because only the AuthService routes exist yet.
 
 | Task                                 | Command                          |
 |--------------------------------------|----------------------------------|
@@ -162,6 +184,7 @@ now, because only the AuthService routes exist yet.
 | Stop, and keep the data              | `docker compose down`            |
 | Stop, and delete the data            | `docker compose down -v`         |
 | Use a new API build                  | `sbt service/Docker/publishLocal` then `docker compose up -d --wait` |
+| Run the web app on sample data, with no backend | `cd frontend && npm run dev:demo` |
 
 The data lives in the `postgres-data` volume, so bettors stay after a
 restart. If you make a new key in `.env`, old login cookies stop working

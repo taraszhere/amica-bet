@@ -8,8 +8,9 @@ import "./styles/base.css";
 import "./styles/components.css";
 import "./demo/demo.css";
 
-// With VITE_API_URL set, the app talks to the real gateway. Without it, it runs on demo data.
-const useRealApi = Boolean(import.meta.env.VITE_API_URL);
+// The app talks to the real API through the gateway. `npm run dev:demo` runs it on sample data instead,
+// with a bar to switch between the loading, empty, error and long states.
+const useDemo = import.meta.env.VITE_DEMO === "true";
 
 function readDemoState(): DemoState {
   try {
@@ -43,4 +44,4 @@ function DemoApp() {
 }
 
 const root = createRoot(document.getElementById("root")!);
-root.render(<StrictMode>{useRealApi ? <App api={createApi()} /> : <DemoApp />}</StrictMode>);
+root.render(<StrictMode>{useDemo ? <DemoApp /> : <App api={createApi()} />}</StrictMode>);
